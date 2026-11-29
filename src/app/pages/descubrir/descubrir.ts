@@ -6,9 +6,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Avisos } from '../../core/avisos.service';
-import { ConexionApi, MeetupApi, Recomendacion, ResumenEstudiante } from '../../core/api.models';
+import { AdmiradoresApi, ConexionApi, MeetupApi, Recomendacion, ResumenEstudiante } from '../../core/api.models';
 import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
+import { Admiradores } from '../../ui/admiradores';
 import { Avatar } from '../../ui/avatar';
 import { PersonaCard } from '../../ui/persona-card';
 import { UniBadge } from '../../ui/uni-badge';
@@ -16,7 +17,7 @@ import { UniBadge } from '../../ui/uni-badge';
 @Component({
   selector: 'app-descubrir',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, PersonaCard, Avatar, UniBadge],
+  imports: [RouterLink, DatePipe, PersonaCard, Avatar, UniBadge, Admiradores],
   template: `
     <div class="grid lg:grid-cols-[280px_1fr_300px] gap-5 items-start">
       <aside class="hidden lg:block card p-5 sticky top-24">
@@ -87,6 +88,7 @@ import { UniBadge } from '../../ui/uni-badge';
       </section>
 
       <aside class="space-y-4 lg:sticky lg:top-24">
+        @if (bloqueados(); as a) { <app-admiradores [datos]="a" /> }
         @if (solicitudes().length > 0) {
           <div class="card p-5">
             <h2 class="font-display text-lg font-bold m-0 flex items-center gap-2"><span class="icon icon-fill text-brand">favorite</span> Quieren conectar contigo</h2>
@@ -142,6 +144,7 @@ export class Descubrir implements OnInit {
   protected readonly error = signal('');
   protected readonly planes = signal<MeetupApi[]>([]);
   protected readonly solicitudes = signal<ConexionApi[]>([]);
+  protected readonly bloqueados = signal<AdmiradoresApi | null>(null);
   protected readonly busqueda = signal('');
   protected readonly resultados = signal<ResumenEstudiante[]>([]);
 
@@ -159,6 +162,10 @@ export class Descubrir implements OnInit {
         this.solicitudes.set(lista.slice(0, 4));
         this.personas.cargar(lista.slice(0, 4).map((c) => c.requesterId)).subscribe();
       },
+      error: () => undefined,
+    });
+    this.api.admiradores().subscribe({
+      next: (a) => this.bloqueados.set(!a.unlocked && a.count > 0 ? a : null),
       error: () => undefined,
     });
     this.api.meetups().subscribe({
