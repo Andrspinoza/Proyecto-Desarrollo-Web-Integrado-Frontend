@@ -59,6 +59,7 @@ describe('PerfilEstado', () => {
     estado.ciclo.set(3);
     estado.sede.set(' Lima Norte ');
     estado.genero.set('FEMALE');
+    estado.interesadoEn.set('MALE');
     estado.nacimiento.set('2004-01-15');
     estado.descripcion.set(' Hola ');
     estado.intereses.set([1, 2]);
@@ -66,18 +67,20 @@ describe('PerfilEstado', () => {
     expect(estado.datos()).toEqual({
       career: 'Derecho', cycle: 3, description: 'Hola', visibility: 'PUBLIC', gender: 'FEMALE',
       birthDate: '2004-01-15', campus: 'Lima Norte', interestIds: [1, 2], skillIds: [],
+      interestedIn: 'MALE',
     });
   });
 
   it('carga un perfil existente', () => {
     const yo = {
       id: 1, firstName: 'Luis', lastName: 'Alanya', photoUrl: null,
-      profile: { career: 'Sistemas', cycle: 7, description: 'x', visibility: 'PRIVATE', interestIds: [4], skillIds: [2], gender: 'MALE', age: 24, campus: 'Lima Centro', birthDate: '2002-03-04' },
+      profile: { career: 'Sistemas', cycle: 7, description: 'x', visibility: 'PRIVATE', interestIds: [4], skillIds: [2], gender: 'MALE', age: 24, campus: 'Lima Centro', birthDate: '2002-03-04', interestedIn: 'FEMALE' },
     } as unknown as EstudianteApi;
     const estado = new PerfilEstado();
 
     estado.cargar(yo);
 
+    expect(estado.interesadoEn()).toBe('FEMALE');
     expect(estado.carrera()).toBe('Sistemas');
     expect(estado.visibilidad()).toBe('PRIVATE');
     expect(estado.intereses()).toEqual([4]);

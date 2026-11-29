@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import { EstudianteApi, Genero, PerfilDatos, Visibilidad } from './api.models';
+import { EstudianteApi, Genero, PerfilDatos, Preferencia, Visibilidad } from './api.models';
 
 export const MAX_ITEMS = 15;
 
@@ -33,6 +33,7 @@ export class PerfilEstado {
   readonly ciclo = signal<number | null>(null);
   readonly sede = signal('');
   readonly genero = signal<Genero>('UNDISCLOSED');
+  readonly interesadoEn = signal<Preferencia>('EVERYONE');
   readonly nacimiento = signal('');
   readonly descripcion = signal('');
   readonly visibilidad = signal<Visibilidad>('PUBLIC');
@@ -52,6 +53,7 @@ export class PerfilEstado {
     this.ciclo.set(perfil.cycle);
     this.sede.set(perfil.campus ?? '');
     this.genero.set(perfil.gender ?? 'UNDISCLOSED');
+    this.interesadoEn.set(perfil.interestedIn ?? 'EVERYONE');
     this.nacimiento.set(perfil.birthDate ?? '');
     this.descripcion.set(perfil.description ?? '');
     this.visibilidad.set(perfil.visibility ?? 'PUBLIC');
@@ -70,6 +72,7 @@ export class PerfilEstado {
       campus: this.sede().trim(),
       interestIds: this.intereses(),
       skillIds: this.habilidades(),
+      interestedIn: this.interesadoEn(),
     };
   }
 }
