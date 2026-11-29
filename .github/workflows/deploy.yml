@@ -26,7 +26,8 @@ jobs:
       - name: Configurar la medición de uso
         env:
           POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
-        run: sed -i "s|posthogKey: ''|posthogKey: '${POSTHOG_KEY}'|" src/environments/environment.ts
+        run: |
+          sed -i "s|posthogKey: ''|posthogKey: '${POSTHOG_KEY}'|" src/environments/environment.ts
       - run: npm run build
       - name: Configurar acceso restringido
         env:
