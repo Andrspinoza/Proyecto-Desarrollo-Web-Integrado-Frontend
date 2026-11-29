@@ -1,5 +1,6 @@
 export type Genero = 'MALE' | 'FEMALE' | 'OTHER' | 'UNDISCLOSED';
 export type Visibilidad = 'PUBLIC' | 'PRIVATE';
+export type Preferencia = 'MALE' | 'FEMALE' | 'EVERYONE';
 export type EstadoConexion = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED';
 
 export interface Universidad {
@@ -25,6 +26,7 @@ export interface PerfilApi {
   age: number | null;
   campus: string | null;
   birthDate: string | null;
+  interestedIn?: Preferencia | null;
 }
 
 export interface EstudianteApi {
@@ -49,6 +51,7 @@ export interface PerfilDatos {
   campus: string;
   interestIds: number[];
   skillIds: number[];
+  interestedIn: Preferencia;
 }
 
 export interface Recomendacion {

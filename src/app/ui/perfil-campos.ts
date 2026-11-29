@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Genero, ItemCatalogo } from '../core/api.models';
+import { Genero, ItemCatalogo, Preferencia } from '../core/api.models';
 import { MAX_ITEMS, PerfilEstado, alternar } from '../core/perfil-estado';
 import { CARRERAS } from '../core/universidades';
 import { Avatar } from './avatar';
@@ -22,6 +22,18 @@ import { Avatar } from './avatar';
       </div>
       <p class="text-xs text-muted mt-2 mb-0">Se usa para tu imagen por defecto cuando no tienes foto.</p>
     </fieldset>
+    <fieldset class="border-0 p-0 m-0 mt-4">
+      <legend class="label">¿A quién quieres conocer?</legend>
+      <div class="grid grid-cols-3 gap-2">
+        @for (p of preferencias; track p.valor) {
+          <label class="flex items-center justify-center gap-1.5 p-3 rounded-xl border border-line cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft text-sm font-bold">
+            <input type="radio" name="interesado-en" class="sr-only" [checked]="estado().interesadoEn() === p.valor" (change)="estado().interesadoEn.set(p.valor)" />
+            <span class="icon !text-[20px]">{{ p.icono }}</span> {{ p.texto }}
+          </label>
+        }
+      </div>
+      <p class="text-xs text-muted mt-2 mb-0">En Descubrir solo verás a quien encaje con lo que buscas, y solo te verá quien busque a alguien como tú. Para amistad o estudio elige «Todos».</p>
+    </fieldset>
     <div class="mt-4">
       <label class="label" for="nacimiento">Fecha de nacimiento</label>
       <input id="nacimiento" type="date" class="field" [value]="estado().nacimiento()" (input)="estado().nacimiento.set($any($event.target).value)" />
@@ -37,6 +49,11 @@ export class CamposPersonales {
     { valor: 'FEMALE', texto: 'Mujer' },
     { valor: 'OTHER', texto: 'Otro' },
     { valor: 'UNDISCLOSED', texto: 'Prefiero no decirlo' },
+  ];
+  protected readonly preferencias: { valor: Preferencia; texto: string; icono: string }[] = [
+    { valor: 'FEMALE', texto: 'Mujeres', icono: 'female' },
+    { valor: 'MALE', texto: 'Hombres', icono: 'male' },
+    { valor: 'EVERYONE', texto: 'Todos', icono: 'groups' },
   ];
 }
 
