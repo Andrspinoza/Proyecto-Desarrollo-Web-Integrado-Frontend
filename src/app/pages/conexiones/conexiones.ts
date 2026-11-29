@@ -5,10 +5,11 @@ import { forkJoin } from 'rxjs';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Avisos } from '../../core/avisos.service';
-import { ConexionApi } from '../../core/api.models';
+import { AdmiradoresApi, ConexionApi } from '../../core/api.models';
 import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
 import { TiempoReal } from '../../core/tiempo-real.service';
+import { Admiradores } from '../../ui/admiradores';
 import { Avatar } from '../../ui/avatar';
 
 type Pestana = 'recibidas' | 'enviadas' | 'conectados';
@@ -16,7 +17,7 @@ type Pestana = 'recibidas' | 'enviadas' | 'conectados';
 @Component({
   selector: 'app-conexiones',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, Avatar],
+  imports: [RouterLink, DatePipe, Avatar, Admiradores],
   template: `
     <div class="max-w-3xl mx-auto">
       <h1 class="font-display font-extrabold text-3xl m-0">Conexiones</h1>
@@ -31,6 +32,7 @@ type Pestana = 'recibidas' | 'enviadas' | 'conectados';
       </div>
 
       @if (cargando()) { <div class="card p-8 text-center text-muted">Cargando…</div> }
+      @else if (pestana() === 'recibidas' && bloqueados(); as a) { <app-admiradores [datos]="a" /> }
       @else if (actuales().length === 0) {
         <div class="card p-8 text-center">
           <span class="icon text-brand !text-[40px]">{{ pestana() === 'recibidas' ? 'inbox' : pestana() === 'enviadas' ? 'send' : 'group' }}</span>
@@ -82,6 +84,11 @@ export class Conexiones implements OnInit {
   private readonly recibidas = signal<ConexionApi[]>([]);
   private readonly enviadas = signal<ConexionApi[]>([]);
   private readonly conectados = signal<ConexionApi[]>([]);
+  private readonly admiradores = signal<AdmiradoresApi | null>(null);
+  protected readonly bloqueados = computed(() => {
+    const a = this.admiradores();
+    return a && !a.unlocked && a.count > 0 ? a : null;
+  });
 
   protected readonly actuales = computed(() => {
     switch (this.pestana()) {
@@ -104,7 +111,7 @@ export class Conexiones implements OnInit {
   }
 
   protected cuenta(p: Pestana): number {
-    return p === 'recibidas' ? this.recibidas().length : p === 'enviadas' ? this.enviadas().length : this.conectados().length;
+    return p === 'recibidas' ? (this.bloqueados()?.count ?? this.recibidas().length) : p === 'enviadas' ? this.enviadas().length : this.conectados().length;
   }
 
   protected otro(c: ConexionApi): number {
@@ -112,12 +119,13 @@ export class Conexiones implements OnInit {
   }
 
   private cargar(): void {
-    forkJoin({ r: this.api.recibidas(), e: this.api.enviadas(), c: this.api.conexiones() }).subscribe({
-      next: ({ r, e, c }) => {
+    forkJoin({ r: this.api.recibidas(), e: this.api.enviadas(), c: this.api.conexiones(), a: this.api.admiradores() }).subscribe({
+      next: ({ r, e, c, a }) => {
         this.recibidas.set(r);
+        this.admiradores.set(a);
         this.enviadas.set(e);
         this.conectados.set(c.filter((x) => x.status === 'ACCEPTED'));
-        if (r.length === 0 && this.conectados().length > 0 && this.pestana() === 'recibidas') this.pestana.set('conectados');
+        if (a.count === 0 && this.conectados().length > 0 && this.pestana() === 'recibidas') this.pestana.set('conectados');
         const ids = [...r, ...e, ...this.conectados()].map((x) => this.otro(x));
         this.personas.cargar(ids).subscribe(() => this.cargando.set(false));
       },
