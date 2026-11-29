@@ -3,6 +3,8 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
+import { AnaliticaService } from './core/analitica';
+import { analiticaInterceptor } from './core/analitica.interceptor';
 import { authInterceptor } from './core/auth.interceptor';
 import { TemaService } from './core/tema';
 
@@ -11,9 +13,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, analiticaInterceptor])),
     provideAppInitializer(() => {
       inject(TemaService);
+      inject(AnaliticaService);
     }),
   ],
 };
