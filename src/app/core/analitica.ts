@@ -1,0 +1,111 @@
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import type { PostHog } from 'posthog-js';
+import { environment } from '../../environments/environment';
+import { AuthService } from './auth.service';
+
+type Regla = [metodo: string, ruta: RegExp, evento: string];
+
+const REGLAS: Regla[] = [
+  ['POST', /^\/auth\/register$/, 'registro'],
+  ['POST', /^\/auth\/login$/, 'inicio_sesion'],
+  ['POST', /^\/email-verifications\/confirm$/, 'correo_verificado'],
+  ['PUT', /^\/students\/me\/profile$/, 'perfil_guardado'],
+  ['PUT', /^\/students\/me\/photo$/, 'foto_subida'],
+  ['GET', /^\/students\/discover$/, 'busqueda'],
+  ['POST', /^\/connections$/, 'solicitud_enviada'],
+  ['PATCH', /^\/connections\/\d+\/accept$/, 'match'],
+  ['PATCH', /^\/connections\/\d+\/reject$/, 'solicitud_rechazada'],
+  ['POST', /^\/messages$/, 'mensaje_enviado'],
+  ['POST', /^\/blocks$/, 'bloqueo'],
+  ['POST', /^\/reports$/, 'reporte'],
+  ['POST', /^\/meetups$/, 'meetup_creado'],
+  ['POST', /^\/meetups\/\d+\/participations$/, 'meetup_solicitado'],
+  ['POST', /^\/meetups\/\d+\/invitations$/, 'meetup_invitacion'],
+  ['PATCH', /^\/meetups\/\d+\/invitations\/me\/accept$/, 'meetup_invitacion_aceptada'],
+  ['POST', /^\/communities$/, 'comunidad_creada'],
+  ['POST', /^\/communities\/\d+\/members$/, 'comunidad_unida'],
+  ['POST', /^\/communities\/\d+\/posts$/, 'publicacion'],
+];
+
+export function eventoDeApi(metodo: string, url: string): string | null {
+  const inicio = url.indexOf(environment.apiUrl);
+  if (inicio < 0) return null;
+  const ruta = url.slice(inicio + environment.apiUrl.length).split('?')[0];
+  const regla = REGLAS.find(([m, r]) => m === metodo && r.test(ruta));
+  return regla ? regla[2] : null;
+}
+
+function cargarPosthog(assets: string): Promise<PostHog | null> {
+  return new Promise((resolver) => {
+    const script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = `${assets}/static/array.js`;
+    script.onload = () => resolver((window as unknown as { posthog?: PostHog }).posthog ?? null);
+    script.onerror = () => resolver(null);
+    document.head.appendChild(script);
+  });
+}
+
+export function sinConsulta(url: unknown): unknown {
+  return typeof url === 'string' ? url.split('?')[0].split('#')[0] : url;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AnaliticaService {
+  private readonly auth = inject(AuthService);
+  private readonly cliente = signal<PostHog | null>(null);
+  private readonly flags = signal<Record<string, string | boolean>>({});
+  private identificado: string | null = null;
+
+  constructor() {
+    if (environment.posthogKey && typeof window !== 'undefined') this.iniciar();
+    effect(() => {
+      const posthog = this.cliente();
+      const yo = this.auth.yo();
+      if (!posthog) return;
+      if (yo && this.identificado !== String(yo.id)) {
+        this.identificado = String(yo.id);
+        posthog.identify(this.identificado, { universidad: yo.universityId });
+      } else if (!yo && !this.auth.autenticado() && this.identificado) {
+        this.identificado = null;
+        posthog.reset();
+      }
+    });
+  }
+
+  capturar(evento: string, propiedades?: Record<string, unknown>): void {
+    this.cliente()?.capture(evento, propiedades);
+  }
+
+  activa(flag: string) {
+    return computed(() => this.flags()[flag] === true);
+  }
+
+  variante(flag: string) {
+    return computed(() => this.flags()[flag]);
+  }
+
+  private async iniciar(): Promise<void> {
+    const posthog = await cargarPosthog(environment.posthogHost.replace('.i.posthog.com', '-assets.i.posthog.com'));
+    if (!posthog) return;
+    posthog.init(environment.posthogKey, {
+      api_host: environment.posthogHost,
+      person_profiles: 'identified_only',
+      capture_pageview: 'history_change',
+      capture_pageleave: true,
+      autocapture: false,
+      disable_session_recording: true,
+      respect_dnt: true,
+      before_send: (evento) => {
+        if (!evento) return evento;
+        for (const clave of ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer']) {
+          if (clave in evento.properties) evento.properties[clave] = sinConsulta(evento.properties[clave]);
+        }
+        return evento;
+      },
+    });
+    posthog.onFeatureFlags((_lista, variantes) => this.flags.set({ ...variantes }));
+    this.cliente.set(posthog);
+  }
+}
