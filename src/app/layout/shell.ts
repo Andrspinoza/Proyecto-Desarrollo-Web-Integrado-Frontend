@@ -140,7 +140,7 @@ export class Shell implements OnInit {
     { ruta: '/planes', texto: 'Planes', icono: 'event' },
     { ruta: '/perfil', texto: 'Perfil', icono: 'person' },
   ];
-  protected readonly menuMovil = computed<Enlace[]>(() => [...this.enlaces, { ruta: '/perfil', texto: 'Mi perfil', icono: 'person' }]);
+  protected readonly menuMovil = computed<Enlace[]>(() => [...this.enlaces, { ruta: '/premium', texto: 'Premium', icono: 'workspace_premium' }, { ruta: '/perfil', texto: 'Mi perfil', icono: 'person' }]);
 
   ngOnInit(): void {
     this.auth.cargarUniversidades().subscribe();
@@ -194,6 +194,6 @@ export class Shell implements OnInit {
   }
 
   private actualizarPendientes(): void {
-    this.api.recibidas().subscribe({ next: (lista) => this.pendientes.set(lista.length), error: () => undefined });
+    this.api.admiradores().subscribe({ next: (a) => this.pendientes.set(a.count), error: () => undefined });
   }
 }
