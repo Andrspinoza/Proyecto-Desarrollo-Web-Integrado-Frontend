@@ -25,6 +25,9 @@ const REGLAS: Regla[] = [
   ['POST', /^\/communities$/, 'comunidad_creada'],
   ['POST', /^\/communities\/\d+\/members$/, 'comunidad_unida'],
   ['POST', /^\/communities\/\d+\/posts$/, 'publicacion'],
+  ['POST', /^\/subscriptions$/, 'suscripcion_activada'],
+  ['PATCH', /^\/subscriptions\/me\/cancel$/, 'suscripcion_cancelada'],
+  ['GET', /^\/connections\/admirers$/, 'admiradores_vistos'],
 ];
 
 export function eventoDeApi(metodo: string, url: string): string | null {

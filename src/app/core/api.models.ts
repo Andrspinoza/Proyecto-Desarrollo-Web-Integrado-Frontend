@@ -178,3 +178,35 @@ export interface PublicacionApi {
   content: string;
   createdAt: string;
 }
+
+export type PlanId = 'FREE' | 'CAMPUS' | 'CAMPUS_PRO';
+
+export interface PlanApi {
+  plan: PlanId;
+  monthlyPrice: number;
+  dailyConnectionRequests: number;
+  dailyMeetupRequests: number;
+  activeOrganizedMeetups: number;
+  seesWhoLikesYou: boolean;
+}
+
+export interface SuscripcionApi {
+  studentId: number;
+  plan: PlanApi;
+  startedAt: string | null;
+  endsAt: string | null;
+}
+
+export interface AdmiradorApi {
+  connectionId: number;
+  studentId: number;
+  firstName: string | null;
+  requestedAt: string;
+}
+
+export interface AdmiradoresApi {
+  count: number;
+  unlocked: boolean;
+  teaserUrls: string[];
+  admirers: AdmiradorApi[];
+}

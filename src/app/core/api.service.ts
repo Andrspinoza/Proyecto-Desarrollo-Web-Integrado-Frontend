@@ -1,8 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, of, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
+  AdmiradoresApi,
   BloqueoApi,
   ComunidadApi,
   ConexionApi,
@@ -13,10 +14,13 @@ import {
   MensajeApi,
   ParticipacionApi,
   PerfilDatos,
+  PlanApi,
+  PlanId,
   PublicacionApi,
   Recomendacion,
   ResumenEstudiante,
   SesionApi,
+  SuscripcionApi,
   Universidad,
 } from './api.models';
 
@@ -96,11 +100,37 @@ export class Api {
   }
 
   recibidas(): Observable<ConexionApi[]> {
-    return this.http.get<ConexionApi[]>(`${this.base}/connections/received`);
+    return this.http.get<ConexionApi[]>(`${this.base}/connections/received`).pipe(
+      catchError((e: unknown) => (e instanceof HttpErrorResponse && e.status === 403 ? of([]) : throwError(() => e))),
+    );
   }
 
   enviadas(): Observable<ConexionApi[]> {
     return this.http.get<ConexionApi[]>(`${this.base}/connections/sent`);
+  }
+
+  admiradores(): Observable<AdmiradoresApi> {
+    return this.http.get<AdmiradoresApi>(`${this.base}/connections/admirers`);
+  }
+
+  miniatura(url: string): Observable<Blob> {
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  planes(): Observable<PlanApi[]> {
+    return this.http.get<PlanApi[]>(`${this.base}/plans`);
+  }
+
+  miSuscripcion(): Observable<SuscripcionApi> {
+    return this.http.get<SuscripcionApi>(`${this.base}/subscriptions/me`);
+  }
+
+  suscribirse(plan: PlanId): Observable<SuscripcionApi> {
+    return this.http.post<SuscripcionApi>(`${this.base}/subscriptions`, { plan });
+  }
+
+  cancelarSuscripcion(): Observable<SuscripcionApi> {
+    return this.http.patch<SuscripcionApi>(`${this.base}/subscriptions/me/cancel`, {});
   }
 
   conectar(recipientId: number): Observable<ConexionApi> {
