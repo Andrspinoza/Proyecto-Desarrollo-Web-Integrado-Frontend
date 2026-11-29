@@ -42,7 +42,7 @@ export class Api {
   }
 
   confirmarCorreo(token: string): Observable<unknown> {
-    return this.http.get(`${this.base}/email-verifications/confirm`, { params: new HttpParams().set('token', token) });
+    return this.http.post(`${this.base}/email-verifications/confirm`, { token });
   }
 
   olvideMiClave(email: string): Observable<void> {

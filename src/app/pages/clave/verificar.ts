@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
 
@@ -11,6 +11,12 @@ import { Api } from '../../core/api.service';
       <a routerLink="/" class="flex items-center gap-2 no-underline text-brand font-display font-bold text-xl mb-6"><img src="logo-quesale-naranja.png" alt="" class="h-9 w-9" /> ¿Qué sale?</a>
       <div class="card w-full max-w-md p-6 sm:p-8 text-center">
         @switch (estado()) {
+          @case ('listo') {
+            <span class="icon icon-fill text-brand !text-[44px]">mark_email_read</span>
+            <h1 class="font-display text-2xl font-bold mt-3 mb-2">Confirma tu correo</h1>
+            <p class="text-muted m-0">Pulsa el botón para activar tu cuenta de ¿Qué sale?.</p>
+            <button type="button" class="btn btn-primary mt-6 w-full" (click)="confirmar()">Confirmar mi correo</button>
+          }
           @case ('cargando') {
             <span class="icon text-brand !text-[44px] animate-spin">progress_activity</span>
             <h1 class="font-display text-2xl font-bold mt-3 mb-0">Verificando tu correo…</h1>
@@ -34,16 +40,13 @@ import { Api } from '../../core/api.service';
     </main>
   `,
 })
-export class Verificar implements OnInit {
+export class Verificar {
   private readonly api = inject(Api);
   private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token') ?? '';
-  protected readonly estado = signal<'cargando' | 'ok' | 'error'>('cargando');
+  protected readonly estado = signal<'listo' | 'cargando' | 'ok' | 'error'>(this.token ? 'listo' : 'error');
 
-  ngOnInit(): void {
-    if (!this.token) {
-      this.estado.set('error');
-      return;
-    }
+  protected confirmar(): void {
+    this.estado.set('cargando');
     this.api.confirmarCorreo(this.token).subscribe({
       next: () => this.estado.set('ok'),
       error: () => this.estado.set('error'),
