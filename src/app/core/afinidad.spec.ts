@@ -21,6 +21,12 @@ describe('afinidad', () => {
     expect(explicarAfinidad({ ...base, sameCareer: true, cycleDifference: 1 })).toBe('Misma carrera');
   });
 
+  it('explica carreras afines y sedes cercanas de otras universidades', () => {
+    expect(explicarAfinidad({ ...base, relatedCareerArea: 'Salud', campusProximity: 'SAME_ZONE' })).toBe('Carreras afines (salud) · sedes cercanas');
+    expect(explicarAfinidad({ ...base, campusProximity: 'SAME_CITY' })).toBe('Misma ciudad');
+    expect(explicarAfinidad({ ...base, sameCareer: true, relatedCareerArea: 'Salud', cycleDifference: 3 })).toBe('Misma carrera');
+  });
+
   it('limita a tres intereses y dos habilidades', () => {
     const texto = explicarAfinidad({ ...base, sharedInterests: ['a', 'b', 'c', 'd'], sharedSkills: ['x', 'y', 'z'] });
 

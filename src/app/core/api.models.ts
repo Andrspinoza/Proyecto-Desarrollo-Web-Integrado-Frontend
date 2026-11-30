@@ -1,6 +1,7 @@
 export type Genero = 'MALE' | 'FEMALE' | 'OTHER' | 'UNDISCLOSED';
 export type Visibilidad = 'PUBLIC' | 'PRIVATE';
 export type Preferencia = 'MALE' | 'FEMALE' | 'EVERYONE';
+export type CercaniaSede = 'SAME_CAMPUS' | 'SAME_ZONE' | 'SAME_CITY' | 'NONE';
 export type EstadoConexion = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED';
 
 export interface Universidad {
@@ -72,6 +73,8 @@ export interface Recomendacion {
   sameCareer: boolean;
   sameCampus: boolean;
   cycleDifference: number;
+  relatedCareerArea?: string | null;
+  campusProximity?: CercaniaSede;
   interests: string[];
   photoUrl: string | null;
 }
