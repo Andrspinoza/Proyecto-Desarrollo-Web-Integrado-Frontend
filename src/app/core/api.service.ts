@@ -45,8 +45,8 @@ export class Api {
     return this.http.post<void>(`${this.base}/auth/resend-verification`, { email, password });
   }
 
-  confirmarCorreo(token: string): Observable<unknown> {
-    return this.http.post(`${this.base}/email-verifications/confirm`, { token });
+  confirmarCorreo(email: string, code: string): Observable<unknown> {
+    return this.http.post(`${this.base}/email-verifications/confirm`, { email, code });
   }
 
   olvideMiClave(email: string): Observable<void> {
