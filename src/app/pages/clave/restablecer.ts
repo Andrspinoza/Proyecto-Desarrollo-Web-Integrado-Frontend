@@ -3,14 +3,17 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Api } from '../../core/api.service';
 import { mensajeDeError } from '../../core/errores';
+import { Logo } from '../../ui/logo';
+import { TemaToggle } from '../../ui/tema-toggle';
 
 @Component({
   selector: 'app-restablecer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, Logo, TemaToggle],
   template: `
-    <main class="min-h-dvh flex flex-col items-center justify-center px-4 py-10 bg-[radial-gradient(ellipse_at_top,var(--color-brand-soft),var(--color-canvas)_60%)]">
-      <a routerLink="/" class="flex items-center gap-2 no-underline text-brand font-display font-bold text-xl mb-6"><img src="logo-quesale-naranja.png" alt="" class="h-9 w-9" /> ¿Qué sale?</a>
+    <app-tema-toggle class="fixed top-4 right-4 z-20" />
+    <main class="min-h-dvh flex flex-col items-center justify-center px-4 py-10 bg-canvas">
+      <a routerLink="/" class="flex items-center gap-2 no-underline text-brand font-display font-bold text-xl mb-6"><app-logo class="h-9 w-9" /> ¿Qué sale?</a>
       <div class="card w-full max-w-md p-6 sm:p-8">
         @if (listo()) {
           <div class="text-center pop">
