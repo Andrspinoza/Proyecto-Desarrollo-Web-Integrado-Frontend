@@ -28,6 +28,7 @@ interface PerfilEjemplo {
           <a href="#universidades" (click)="irA($event, 'universidades')" class="text-muted hover:text-ink no-underline">Universidades</a>
           <a href="#como" (click)="irA($event, 'como')" class="text-muted hover:text-ink no-underline">Cómo funciona</a>
           <a href="#por-que" (click)="irA($event, 'por-que')" class="text-muted hover:text-ink no-underline">Por qué ¿Qué sale?</a>
+          <a href="#planes" (click)="irA($event, 'planes')" class="text-muted hover:text-ink no-underline">Planes</a>
         </nav>
         <nav class="flex items-center gap-2" aria-label="Acceso">
           <app-tema-toggle />
@@ -121,7 +122,7 @@ interface PerfilEjemplo {
           <div class="text-center">
             <p class="chip chip-on !text-[13px] m-0"><span class="icon !text-[16px]">account_balance</span> Universidades</p>
             <h2 class="font-display text-3xl sm:text-4xl font-bold mt-4 mb-0">Tu universidad, tu gente</h2>
-            <p class="text-muted max-w-2xl mx-auto mt-3 mb-0">Cada cuenta pertenece a una universidad y solo descubre estudiantes, planes y comunidades de la suya.</p>
+            <p class="text-muted max-w-2xl mx-auto mt-3 mb-0">Cada cuenta pertenece a una universidad: conoces a estudiantes de la tuya y de otras, y te unes a los planes y comunidades de tu campus.</p>
           </div>
           <div class="cinta mt-10">
             <ul class="carril list-none m-0 p-0">
@@ -172,6 +173,38 @@ interface PerfilEjemplo {
                 <h3 class="font-display text-lg font-bold mt-3 mb-1">{{ f.titulo }}</h3>
                 <p class="text-muted text-sm m-0 leading-relaxed">{{ f.texto }}</p>
               </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section id="planes" class="scroll-mt-16">
+        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div class="text-center">
+            <p class="chip chip-on !text-[13px] m-0"><span class="icon !text-[16px]">workspace_premium</span> Planes</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-4 mb-0">Empieza gratis. Sube de nivel cuando quieras.</h2>
+            <p class="text-muted max-w-2xl mx-auto mt-3 mb-0">Úsalo gratis todo lo que quieras. Con Campus ves quién se fija en ti y te olvidas de los límites.</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4 sm:gap-6 mt-10 items-stretch">
+            @for (plan of planes; track plan.nombre) {
+              <article class="card p-6 sm:p-7 flex flex-col relative" [class.!border-brand]="plan.destacado" [class.border-2]="plan.destacado" [class.opacity-80]="plan.pronto">
+                @if (plan.destacado) { <span class="absolute -top-3 right-5 chip chip-on !text-[11px] uppercase tracking-wide !bg-surface">Recomendado</span> }
+                <h3 class="font-display text-xl font-bold m-0">{{ plan.nombre }}</h3>
+                <p class="m-0 mt-2 mb-5">
+                  <span class="font-display text-4xl font-extrabold" [class.text-brand]="!plan.pronto" [class.text-muted]="plan.pronto">{{ plan.precio }}</span>
+                  @if (plan.periodo) { <span class="text-muted text-sm"> {{ plan.periodo }}</span> }
+                </p>
+                <ul class="list-none p-0 m-0 space-y-2.5 text-sm text-muted flex-1">
+                  @for (b of plan.beneficios; track b) {
+                    <li class="flex items-start gap-2"><span class="icon !text-[18px] text-ok mt-px">check</span><span>{{ b }}</span></li>
+                  }
+                </ul>
+                @if (plan.pronto) {
+                  <span class="btn btn-ghost w-full mt-6 pointer-events-none">Muy pronto</span>
+                } @else {
+                  <a routerLink="/acceso" [queryParams]="{ modo: 'registro' }" class="btn w-full mt-6" [class.btn-primary]="plan.destacado" [class.btn-ghost]="!plan.destacado">{{ plan.boton }}</a>
+                }
+              </article>
             }
           </div>
         </div>
@@ -260,6 +293,21 @@ export class Landing {
     { dominio: 'uwiener.edu.pe', alto: 26 },
     { dominio: 'unitru.edu.pe', alto: 52 },
   ].map((u) => ({ ...u, meta: metaUniversidad(u.dominio) }));
+
+  protected readonly planes = [
+    {
+      nombre: 'Gratis', precio: 'S/ 0', periodo: 'para siempre', destacado: false, pronto: false, boton: 'Crear mi cuenta',
+      beneficios: ['Perfil verificado con tu correo institucional', '5 solicitudes de conexión al día', 'Chat con tus conexiones', 'Comunidades y planes de tu universidad'],
+    },
+    {
+      nombre: 'Campus', precio: 'S/ 5', periodo: '/ mes', destacado: true, pronto: false, boton: 'Empezar gratis y mejorar',
+      beneficios: ['Mira quién vio tu perfil y cuántas veces', 'Mira a quién le interesas', 'Solicitudes de conexión ilimitadas', 'Mensajes ilimitados', 'Planes y juntadas sin límite'],
+    },
+    {
+      nombre: 'Campus Pro', precio: 'Muy pronto', periodo: '', destacado: false, pronto: true, boton: '',
+      beneficios: ['Todo lo de Campus', 'Aparece primero en Descubrir', 'Filtros por universidad, carrera y ciclo', 'Modo incógnito al ver perfiles'],
+    },
+  ];
 
   protected readonly pasos = [
     { n: 1, titulo: 'Crea tu cuenta', texto: 'Elige tu universidad y verifica tu correo institucional. Cuéntanos tu carrera, tu ciclo y tus gustos.' },
