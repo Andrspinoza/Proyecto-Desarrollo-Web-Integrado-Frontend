@@ -43,7 +43,7 @@ interface PerfilEjemplo {
           <div>
             <p class="chip chip-on !text-[13px] mb-4"><span class="icon !text-[16px]">school</span> Por y para estudiantes universitarios</p>
             <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.05] m-0 text-ink">Estudiar, conocerse… <span class="text-brand">o lo que salga.</span></h1>
-            <p class="text-muted text-lg mt-5 mb-8 max-w-xl leading-relaxed">Descubre estudiantes de tu universidad con gustos afines, conecta de verdad y organiza planes para dos o juntadas grupales: un café, vóley, un grupo de estudio.</p>
+            <p class="text-muted text-lg mt-5 mb-8 max-w-xl leading-relaxed">Descubre estudiantes de tu universidad y de otras con gustos afines, conecta de verdad y organiza planes para dos o juntadas grupales: un café, vóley, un grupo de estudio.</p>
             <div class="flex flex-col sm:flex-row gap-3">
               <a routerLink="/acceso" [queryParams]="{ modo: 'registro' }" class="btn btn-primary !min-h-12 !text-base">Crear mi cuenta</a>
               <a routerLink="/acceso" class="btn btn-ghost !min-h-12 !text-base">Ya tengo cuenta</a>
@@ -263,7 +263,7 @@ export class Landing {
 
   protected readonly pasos = [
     { n: 1, titulo: 'Crea tu cuenta', texto: 'Elige tu universidad y verifica tu correo institucional. Cuéntanos tu carrera, tu ciclo y tus gustos.' },
-    { n: 2, titulo: 'Descubre a tu gente', texto: 'Te sugerimos estudiantes de tu universidad con intereses, carrera y sede en común, y te explicamos por qué.' },
+    { n: 2, titulo: 'Descubre a tu gente', texto: 'Te sugerimos estudiantes de tu universidad y de otras con intereses, carrera y sede en común, y te explicamos por qué.' },
     { n: 3, titulo: 'Conecta y propón un plan', texto: 'Cuando los dos aceptan conectar pueden conversar y organizar un café, un partido o una sesión de estudio.' },
   ];
 

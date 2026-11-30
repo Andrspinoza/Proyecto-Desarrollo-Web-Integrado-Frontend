@@ -32,7 +32,7 @@ import { Avatar } from './avatar';
           </label>
         }
       </div>
-      <p class="text-xs text-muted mt-2 mb-0">En Descubrir solo verás a quien encaje con lo que buscas, y solo te verá quien busque a alguien como tú. Para amistad o estudio elige «Todos».</p>
+      <p class="text-xs text-muted mt-2 mb-0">En Descubrir te mostraremos primero a quien encaje con lo que buscas, pero también verás a los demás para hacer amigos o grupos de estudio.</p>
     </fieldset>
     <div class="mt-4">
       <label class="label" for="nacimiento">Fecha de nacimiento</label>
@@ -134,7 +134,7 @@ export class CamposGustos {
         <label class="p-3 rounded-xl border border-line cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
           <input type="radio" name="visibilidad" class="sr-only" [checked]="estado().visibilidad() === 'PUBLIC'" (change)="estado().visibilidad.set('PUBLIC')" />
           <span class="flex items-center gap-2 font-bold text-sm"><span class="icon !text-[20px]">public</span> Público</span>
-          <span class="block text-xs text-muted mt-1">Aparecerás en las sugerencias de tu universidad.</span>
+          <span class="block text-xs text-muted mt-1">Aparecerás en las sugerencias de estudiantes de todas las universidades.</span>
         </label>
         <label class="p-3 rounded-xl border border-line cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
           <input type="radio" name="visibilidad" class="sr-only" [checked]="estado().visibilidad() === 'PRIVATE'" (change)="estado().visibilidad.set('PRIVATE')" />

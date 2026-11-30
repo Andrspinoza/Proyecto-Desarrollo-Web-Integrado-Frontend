@@ -35,7 +35,7 @@ import { UniBadge } from '../../ui/uni-badge';
 
       <section class="min-w-0">
         <h1 class="font-display font-extrabold text-3xl sm:text-4xl m-0">Tu gente está por aquí</h1>
-        <p class="text-muted mt-1 mb-5">Conoce a alguien de tu universidad con quien sí salga un plan.</p>
+        <p class="text-muted mt-1 mb-5">Conoce a alguien de tu universidad o de otras con quien sí salga un plan.</p>
 
         @if (busqueda()) {
           <div class="flex items-center justify-between mb-3">
@@ -43,7 +43,7 @@ import { UniBadge } from '../../ui/uni-badge';
             <a routerLink="/descubrir" class="text-sm font-bold text-brand">Ver sugerencias</a>
           </div>
           @if (cargando()) { <p class="text-muted">Buscando…</p> }
-          @else if (resultados().length === 0) { <div class="card p-6 text-center text-muted">No encontramos estudiantes con ese nombre en tu universidad.</div> }
+          @else if (resultados().length === 0) { <div class="card p-6 text-center text-muted">No encontramos estudiantes con ese nombre.</div> }
           @else {
             <ul class="list-none p-0 m-0 space-y-2">
               @for (p of resultados(); track p.id) {
@@ -80,7 +80,7 @@ import { UniBadge } from '../../ui/uni-badge';
             <div class="card p-8 text-center">
               <span class="icon icon-fill text-brand !text-[44px]">groups</span>
               <h2 class="font-display text-2xl font-bold mt-2 mb-2">{{ lista().length === 0 && vistos() === 0 ? 'Aún no hay sugerencias' : 'Ya viste a todos por ahora' }}</h2>
-              <p class="text-muted max-w-md mx-auto m-0">{{ lista().length === 0 && vistos() === 0 ? 'Cuando más estudiantes de tu universidad completen su perfil, aparecerán aquí. Invita a tus amigos.' : 'Vuelve más tarde: cada día se suman estudiantes nuevos.' }}</p>
+              <p class="text-muted max-w-md mx-auto m-0">{{ lista().length === 0 && vistos() === 0 ? 'Cuando más estudiantes completen su perfil, aparecerán aquí. Invita a tus amigos.' : 'Vuelve más tarde: cada día se suman estudiantes nuevos.' }}</p>
               @if (vistos() > 0) { <button type="button" class="btn btn-primary mt-5" (click)="cargar()">Volver a mirar</button> }
             </div>
           }
