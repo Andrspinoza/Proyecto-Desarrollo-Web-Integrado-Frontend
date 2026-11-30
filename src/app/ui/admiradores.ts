@@ -15,7 +15,7 @@ export function tituloAdmiradores(n: number): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <div class="card p-5 text-center overflow-hidden relative bg-[radial-gradient(ellipse_at_top,var(--color-brand-soft),var(--color-surface)_70%)]">
+    <div class="card p-5 text-center overflow-hidden relative">
       <div class="flex justify-center -space-x-3 mb-4" aria-hidden="true">
         @for (url of vistas(); track $index) {
           <span class="h-14 w-14 rounded-full ring-4 ring-surface overflow-hidden bg-[linear-gradient(135deg,#f5894d,#b84100)] shrink-0">
