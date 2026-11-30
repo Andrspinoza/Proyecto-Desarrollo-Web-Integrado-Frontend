@@ -207,6 +207,12 @@ export interface PlanApi {
   dailyMeetupRequests: number;
   activeOrganizedMeetups: number;
   seesWhoLikesYou: boolean;
+  available?: boolean;
+}
+
+export interface ConfigPagosApi {
+  enabled: boolean;
+  publicKey: string | null;
 }
 
 export interface SuscripcionApi {

@@ -6,6 +6,7 @@ import {
   AdmiradoresApi,
   BloqueoApi,
   ComunidadApi,
+  ConfigPagosApi,
   MensajeComunidadApi,
   MiembroComunidadApi,
   ConexionApi,
@@ -129,6 +130,14 @@ export class Api {
 
   suscribirse(plan: PlanId): Observable<SuscripcionApi> {
     return this.http.post<SuscripcionApi>(`${this.base}/subscriptions`, { plan });
+  }
+
+  configPagos(): Observable<ConfigPagosApi> {
+    return this.http.get<ConfigPagosApi>(`${this.base}/subscriptions/payments/config`);
+  }
+
+  pagarPlan(plan: PlanId, token: string, email: string): Observable<SuscripcionApi> {
+    return this.http.post<SuscripcionApi>(`${this.base}/subscriptions/payments`, { plan, token, email });
   }
 
   cancelarSuscripcion(): Observable<SuscripcionApi> {
