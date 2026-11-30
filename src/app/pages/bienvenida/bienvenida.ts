@@ -10,16 +10,19 @@ import { PerfilEstado } from '../../core/perfil-estado';
 import { metaUniversidad } from '../../core/universidades';
 import { FotoSelector } from '../../ui/foto-selector';
 import { CamposAcademicos, CamposGustos, CamposPersonales, CamposSobreTi } from '../../ui/perfil-campos';
+import { Logo } from '../../ui/logo';
+import { TemaToggle } from '../../ui/tema-toggle';
 
 @Component({
   selector: 'app-bienvenida',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi],
+  imports: [FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, Logo, TemaToggle],
   template: `
-    <main class="min-h-dvh bg-[radial-gradient(ellipse_at_top,var(--color-brand-soft),var(--color-canvas)_55%)] px-4 py-6 sm:py-10">
+    <app-tema-toggle class="fixed top-4 right-4 z-20" />
+    <main class="min-h-dvh bg-canvas px-4 py-6 sm:py-10">
       <div class="max-w-xl mx-auto">
         <div class="flex items-center justify-between mb-5">
-          <span class="flex items-center gap-2 text-brand font-display font-bold text-xl"><img src="logo-quesale-naranja.png" alt="" class="h-9 w-9" /> ¿Qué sale?</span>
+          <span class="flex items-center gap-2 text-brand font-display font-bold text-xl"><app-logo class="h-9 w-9" /> ¿Qué sale?</span>
           <button type="button" class="text-sm font-bold text-muted bg-transparent border-0 cursor-pointer" (click)="salir()">Salir</button>
         </div>
 

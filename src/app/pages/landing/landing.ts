@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { RouterLink } from '@angular/router';
 import { metaUniversidad } from '../../core/universidades';
 import { TemaToggle } from '../../ui/tema-toggle';
+import { Logo } from '../../ui/logo';
 
 interface PerfilEjemplo {
   foto: string;
@@ -16,12 +17,12 @@ interface PerfilEjemplo {
 @Component({
   selector: 'app-landing',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TemaToggle],
+  imports: [RouterLink, TemaToggle, Logo],
   template: `
     <header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-line">
       <div class="max-w-[1200px] mx-auto h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
         <a routerLink="/" class="flex items-center gap-2 no-underline text-brand font-display font-bold text-xl">
-          <img src="logo-quesale-naranja.png" alt="" class="h-9 w-9 object-contain" /> ¿Qué sale?
+          <app-logo class="h-9 w-9" /> ¿Qué sale?
         </a>
         <nav class="hidden md:flex items-center gap-7 text-sm font-semibold" aria-label="Secciones">
           <a href="#universidades" (click)="irA($event, 'universidades')" class="text-muted hover:text-ink no-underline">Universidades</a>
@@ -37,7 +38,7 @@ interface PerfilEjemplo {
     </header>
 
     <main>
-      <section class="overflow-hidden bg-[radial-gradient(ellipse_at_top_right,var(--color-brand-soft),transparent_60%)]">
+      <section class="overflow-hidden">
         <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-20 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div>
             <p class="chip chip-on !text-[13px] mb-4"><span class="icon !text-[16px]">school</span> Por y para estudiantes universitarios</p>

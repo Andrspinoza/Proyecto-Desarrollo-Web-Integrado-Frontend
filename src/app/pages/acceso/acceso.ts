@@ -1,23 +1,27 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, WritableSignal, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { mensajeDeError } from '../../core/errores';
+import { formatearNombre, nombreValido } from '../../core/nombres';
 import { correoEsDeLaUniversidad, metaUniversidad } from '../../core/universidades';
 import { CodigoVerificacion } from '../../ui/codigo-verificacion';
 import { UniBadge } from '../../ui/uni-badge';
+import { Logo } from '../../ui/logo';
+import { TemaToggle } from '../../ui/tema-toggle';
 
 type Modo = 'login' | 'registro';
 
 @Component({
   selector: 'app-acceso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UniBadge, CodigoVerificacion],
+  imports: [RouterLink, UniBadge, CodigoVerificacion, Logo, TemaToggle],
   template: `
+    <app-tema-toggle class="fixed top-4 right-4 z-20" />
     <div class="min-h-dvh grid lg:grid-cols-2">
-      <aside class="hidden lg:flex flex-col justify-between p-12 bg-[radial-gradient(ellipse_at_bottom_left,var(--color-brand-soft),var(--color-canvas)_70%)] border-r border-line">
-        <a routerLink="/" class="flex items-center gap-2 no-underline text-brand font-display font-bold text-2xl"><img src="logo-quesale-naranja.png" alt="" class="h-10 w-10" /> ¿Qué sale?</a>
+      <aside class="hidden lg:flex flex-col justify-between p-12 bg-surface border-r border-line">
+        <a routerLink="/" class="flex items-center gap-2 no-underline text-brand font-display font-bold text-2xl"><app-logo class="h-10 w-10" /> ¿Qué sale?</a>
         <div>
           <h1 class="font-display font-extrabold text-5xl leading-[1.05] m-0">Encuentra a tu gente <span class="text-brand">en tu universidad.</span></h1>
           <ul class="list-none p-0 mt-8 space-y-4 text-muted">
@@ -30,7 +34,7 @@ type Modo = 'login' | 'registro';
       </aside>
 
       <main class="flex flex-col justify-center px-4 py-8 sm:px-10">
-        <a routerLink="/" class="lg:hidden flex items-center gap-2 no-underline text-brand font-display font-bold text-xl mb-6"><img src="logo-quesale-naranja.png" alt="" class="h-9 w-9" /> ¿Qué sale?</a>
+        <a routerLink="/" class="lg:hidden flex items-center gap-2 no-underline text-brand font-display font-bold text-xl mb-6"><app-logo class="h-9 w-9" /> ¿Qué sale?</a>
         <div class="w-full max-w-md mx-auto">
           @if (enviado()) {
             <div class="card p-7 text-center pop">
@@ -63,8 +67,8 @@ type Modo = 'login' | 'registro';
                     </div>
                   </fieldset>
                   <div class="grid grid-cols-2 gap-3">
-                    <div><label class="label" for="nombres">Nombres</label><input id="nombres" class="field" autocomplete="given-name" [value]="nombres()" (input)="nombres.set($any($event.target).value)" /></div>
-                    <div><label class="label" for="apellidos">Apellidos</label><input id="apellidos" class="field" autocomplete="family-name" [value]="apellidos()" (input)="apellidos.set($any($event.target).value)" /></div>
+                    <div><label class="label" for="nombres">Nombres</label><input id="nombres" class="field" autocomplete="given-name" placeholder="Ana Lucía" [value]="nombres()" (input)="escribirNombre($any($event.target), nombres)" /></div>
+                    <div><label class="label" for="apellidos">Apellidos</label><input id="apellidos" class="field" autocomplete="family-name" placeholder="Pérez" [value]="apellidos()" (input)="escribirNombre($any($event.target), apellidos)" /></div>
                   </div>
                 }
 
@@ -198,10 +202,17 @@ export class Acceso implements OnInit, OnDestroy {
     });
   }
 
+  protected escribirNombre(campo: HTMLInputElement, destino: WritableSignal<string>): void {
+    const limpio = formatearNombre(campo.value);
+    campo.value = limpio;
+    destino.set(limpio);
+  }
+
   private registrar(): void {
     const universidadId = this.universidadId();
     if (universidadId === null) return this.error.set('Elige tu universidad.');
-    if (!this.nombres().trim() || !this.apellidos().trim()) return this.error.set('Escribe tus nombres y apellidos.');
+    if (!this.nombres().trim() || !this.apellidos().trim()) return this.error.set('Escribe al menos un nombre y un apellido.');
+    if (!nombreValido(this.nombres()) || !nombreValido(this.apellidos())) return this.error.set('Escribe tu nombre real: solo letras (y apóstrofo, como O’Brien) y cada palabra con mayúscula inicial, como «Ana Lucía Pérez».');
     if (!correoEsDeLaUniversidad(this.correo(), this.dominio())) return this.error.set(`Usa tu correo institucional, que termina en @${this.dominio()}.`);
     if (this.clave().length < 8) return this.error.set('La contraseña debe tener al menos 8 caracteres.');
     this.cargando.set(true);

@@ -10,6 +10,7 @@ import { TiempoReal } from '../core/tiempo-real.service';
 import { Avatar } from '../ui/avatar';
 import { UniBadge } from '../ui/uni-badge';
 import { TemaToggle } from '../ui/tema-toggle';
+import { Logo } from '../ui/logo';
 
 interface Enlace {
   ruta: string;
@@ -20,7 +21,7 @@ interface Enlace {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo],
   template: `
     <header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-md border-b border-line">
       <div class="h-14 lg:h-16 max-w-[1200px] mx-auto px-3 lg:px-6 flex items-center gap-2 lg:gap-6">
@@ -28,7 +29,7 @@ interface Enlace {
           <span class="icon">menu</span>
         </button>
         <a routerLink="/descubrir" class="flex items-center gap-2 no-underline text-brand font-display font-bold text-xl shrink-0">
-          <img src="logo-quesale-naranja.png" alt="" class="h-8 w-8 object-contain" />
+          <app-logo class="h-8 w-8" />
           <span>¿Qué sale?</span>
         </a>
 
