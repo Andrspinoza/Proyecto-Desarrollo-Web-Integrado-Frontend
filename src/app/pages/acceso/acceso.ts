@@ -5,9 +5,9 @@ import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { mensajeDeError } from '../../core/errores';
 import { formatearNombre, nombreValido } from '../../core/nombres';
-import { correoEsDeLaUniversidad, metaUniversidad } from '../../core/universidades';
+import { correoEsDeLaUniversidad } from '../../core/universidades';
 import { CodigoVerificacion } from '../../ui/codigo-verificacion';
-import { UniBadge } from '../../ui/uni-badge';
+import { SelectorUniversidad } from '../../ui/selector-universidad';
 import { Logo } from '../../ui/logo';
 import { TemaToggle } from '../../ui/tema-toggle';
 
@@ -16,7 +16,7 @@ type Modo = 'login' | 'registro';
 @Component({
   selector: 'app-acceso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UniBadge, CodigoVerificacion, Logo, TemaToggle],
+  imports: [RouterLink, SelectorUniversidad, CodigoVerificacion, Logo, TemaToggle],
   template: `
     <app-tema-toggle class="fixed top-4 right-4 z-20" />
     <div class="min-h-dvh grid lg:grid-cols-2">
@@ -54,21 +54,13 @@ type Modo = 'login' | 'registro';
 
               <form (submit)="enviar($event)" class="space-y-4" novalidate>
                 @if (modo() === 'registro') {
-                  <fieldset class="border-0 p-0 m-0">
-                    <legend class="label">Tu universidad</legend>
-                    <div class="grid grid-cols-2 gap-2">
-                      @for (u of auth.universidades(); track u.id) {
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft border-line">
-                          <input type="radio" name="uni" class="sr-only" [checked]="universidadId() === u.id" (change)="universidadId.set(u.id)" />
-                          <app-uni-badge [dominio]="u.emailDomain" [tam]="34" />
-                          <span class="text-xs font-bold leading-tight">{{ sigla(u.emailDomain) }}</span>
-                        </label>
-                      }
-                    </div>
-                  </fieldset>
+                  <div>
+                    <label class="label" for="universidad">Tu universidad</label>
+                    <app-selector-universidad [universidades]="auth.universidades()" [valor]="universidadId()" (cambio)="universidadId.set($event)" />
+                  </div>
                   <div class="grid grid-cols-2 gap-3">
-                    <div><label class="label" for="nombres">Nombres</label><input id="nombres" class="field" autocomplete="given-name" placeholder="Ana Lucía" [value]="nombres()" (input)="escribirNombre($any($event.target), nombres)" /></div>
-                    <div><label class="label" for="apellidos">Apellidos</label><input id="apellidos" class="field" autocomplete="family-name" placeholder="Pérez" [value]="apellidos()" (input)="escribirNombre($any($event.target), apellidos)" /></div>
+                    <div><label class="label" for="nombres">Nombres</label><input id="nombres" class="field" autocomplete="given-name" placeholder="Tus nombres" [value]="nombres()" (input)="escribirNombre($any($event.target), nombres)" /></div>
+                    <div><label class="label" for="apellidos">Apellidos</label><input id="apellidos" class="field" autocomplete="family-name" placeholder="Tus apellidos" [value]="apellidos()" (input)="escribirNombre($any($event.target), apellidos)" /></div>
                   </div>
                 }
 
@@ -135,10 +127,6 @@ export class Acceso implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.error.set('');
-  }
-
-  protected sigla(dominio: string): string {
-    return metaUniversidad(dominio).sigla;
   }
 
   protected cambiar(modo: Modo): void {
@@ -210,7 +198,7 @@ export class Acceso implements OnInit, OnDestroy {
 
   private registrar(): void {
     const universidadId = this.universidadId();
-    if (universidadId === null) return this.error.set('Elige tu universidad.');
+    if (universidadId === null) return this.error.set('Selecciona tu universidad.');
     if (!this.nombres().trim() || !this.apellidos().trim()) return this.error.set('Escribe al menos un nombre y un apellido.');
     if (!nombreValido(this.nombres()) || !nombreValido(this.apellidos())) return this.error.set('Escribe tu nombre real: solo letras (y apóstrofo, como O’Brien) y cada palabra con mayúscula inicial, como «Ana Lucía Pérez».');
     if (!correoEsDeLaUniversidad(this.correo(), this.dominio())) return this.error.set(`Usa tu correo institucional, que termina en @${this.dominio()}.`);
