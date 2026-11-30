@@ -5,6 +5,7 @@ import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { mensajeDeError } from '../../core/errores';
 import { correoEsDeLaUniversidad, metaUniversidad } from '../../core/universidades';
+import { CodigoVerificacion } from '../../ui/codigo-verificacion';
 import { UniBadge } from '../../ui/uni-badge';
 
 type Modo = 'login' | 'registro';
@@ -12,7 +13,7 @@ type Modo = 'login' | 'registro';
 @Component({
   selector: 'app-acceso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UniBadge],
+  imports: [RouterLink, UniBadge, CodigoVerificacion],
   template: `
     <div class="min-h-dvh grid lg:grid-cols-2">
       <aside class="hidden lg:flex flex-col justify-between p-12 bg-[radial-gradient(ellipse_at_bottom_left,var(--color-brand-soft),var(--color-canvas)_70%)] border-r border-line">
@@ -35,13 +36,10 @@ type Modo = 'login' | 'registro';
             <div class="card p-7 text-center pop">
               <span class="icon icon-fill text-brand !text-[44px]">mark_email_read</span>
               <h2 class="font-display text-2xl font-bold mt-3 mb-2">Revisa tu correo</h2>
-              <p class="text-muted m-0">Te enviamos un enlace de verificación a <strong class="text-ink break-all">{{ correo() }}</strong>. Ábrelo para activar tu cuenta.</p>
-              @if (aviso()) { <p class="text-sm text-ok font-semibold mt-4 mb-0">{{ aviso() }}</p> }
+              <p class="text-muted m-0 mb-5">Te enviamos un código de 6 números a <strong class="text-ink break-all">{{ correo() }}</strong>. Escríbelo aquí para activar tu cuenta.</p>
+              <app-codigo-verificacion [correo]="correo()" [clave]="clave()" (verificado)="entrarTrasVerificar('/bienvenida')" />
               @if (error()) { <p class="error-text mt-4 mb-0">{{ error() }}</p> }
-              <div class="flex flex-col gap-2 mt-6">
-                <button type="button" class="btn btn-ghost" [disabled]="cargando()" (click)="reenviar()">Reenviar correo de verificación</button>
-                <button type="button" class="btn btn-primary" (click)="irALogin()">Ya verifiqué, iniciar sesión</button>
-              </div>
+              <button type="button" class="btn btn-ghost w-full mt-2 border-0" (click)="irALogin()">Volver a iniciar sesión</button>
             </div>
           } @else {
             <div class="card p-5 sm:p-7">
@@ -90,9 +88,8 @@ type Modo = 'login' | 'registro';
                 @if (error()) { <p class="error-text m-0 flex items-start gap-1.5"><span class="icon !text-[18px]">error</span>{{ error() }}</p> }
                 @if (necesitaVerificar()) {
                   <div class="rounded-xl bg-warn-soft p-3 text-sm">
-                    <p class="m-0 mb-2 font-semibold">Aún no verificaste tu correo.</p>
-                    <button type="button" class="btn btn-ghost !min-h-9" [disabled]="cargando()" (click)="reenviar()">Reenviar enlace de verificación</button>
-                    @if (aviso()) { <p class="text-ok font-semibold mt-2 mb-0">{{ aviso() }}</p> }
+                    <p class="m-0 mb-3 font-semibold">Aún no verificaste tu correo. Escribe el código de 6 números que te enviamos.</p>
+                    <app-codigo-verificacion [correo]="correo()" [clave]="clave()" (verificado)="entrarTrasVerificar('/descubrir')" />
                   </div>
                 }
 
@@ -122,7 +119,6 @@ export class Acceso implements OnInit, OnDestroy {
   protected readonly ver = signal(false);
   protected readonly cargando = signal(false);
   protected readonly error = signal('');
-  protected readonly aviso = signal('');
   protected readonly enviado = signal(false);
   protected readonly necesitaVerificar = signal(false);
 
@@ -144,7 +140,6 @@ export class Acceso implements OnInit, OnDestroy {
   protected cambiar(modo: Modo): void {
     this.modo.set(modo);
     this.error.set('');
-    this.aviso.set('');
     this.necesitaVerificar.set(false);
   }
 
@@ -156,21 +151,23 @@ export class Acceso implements OnInit, OnDestroy {
   protected enviar(evento: Event): void {
     evento.preventDefault();
     this.error.set('');
-    this.aviso.set('');
     this.necesitaVerificar.set(false);
     if (this.modo() === 'login') this.entrar();
     else this.registrar();
   }
 
-  protected reenviar(): void {
+  protected entrarTrasVerificar(destino: string): void {
+    this.error.set('');
     this.cargando.set(true);
-    this.api.reenviarVerificacion(this.correo().trim(), this.clave()).subscribe({
+    this.auth.iniciarSesion(this.correo().trim(), this.clave()).subscribe({
       next: () => {
         this.cargando.set(false);
-        this.aviso.set('Si el correo y la contraseña son correctos, te enviamos un nuevo enlace.');
+        void this.router.navigate([destino]);
       },
       error: (e: unknown) => {
         this.cargando.set(false);
+        this.enviado.set(false);
+        this.cambiar('login');
         this.error.set(mensajeDeError(e));
       },
     });
