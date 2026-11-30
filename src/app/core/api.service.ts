@@ -6,6 +6,8 @@ import {
   AdmiradoresApi,
   BloqueoApi,
   ComunidadApi,
+  MensajeComunidadApi,
+  MiembroComunidadApi,
   ConexionApi,
   EstudianteApi,
   ItemCatalogo,
@@ -235,5 +237,21 @@ export class Api {
 
   publicar(id: number, content: string): Observable<PublicacionApi> {
     return this.http.post<PublicacionApi>(`${this.base}/communities/${id}/posts`, { content });
+  }
+
+  comunidad(id: number): Observable<ComunidadApi> {
+    return this.http.get<ComunidadApi>(`${this.base}/communities/${id}`);
+  }
+
+  miembrosComunidad(id: number): Observable<MiembroComunidadApi[]> {
+    return this.http.get<MiembroComunidadApi[]>(`${this.base}/communities/${id}/members`);
+  }
+
+  chatComunidad(id: number): Observable<MensajeComunidadApi[]> {
+    return this.http.get<MensajeComunidadApi[]>(`${this.base}/communities/${id}/chat`);
+  }
+
+  enviarChatComunidad(id: number, content: string): Observable<MensajeComunidadApi> {
+    return this.http.post<MensajeComunidadApi>(`${this.base}/communities/${id}/chat`, { content });
   }
 }

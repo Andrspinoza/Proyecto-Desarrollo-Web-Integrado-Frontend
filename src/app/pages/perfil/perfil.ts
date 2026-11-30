@@ -21,7 +21,7 @@ import { UniBadge } from '../../ui/uni-badge';
   template: `
     <div class="max-w-3xl mx-auto space-y-5">
       <section class="card overflow-hidden">
-        <div class="bg-gradient-to-br from-brand-soft to-subtle p-5 sm:p-7">
+        <div class="bg-subtle p-5 sm:p-7">
           <div class="flex items-center gap-4">
             <app-avatar [foto]="fotoVista()" [genero]="estado.genero()" [nombre]="auth.nombre()" [tam]="84" />
             <div class="min-w-0">

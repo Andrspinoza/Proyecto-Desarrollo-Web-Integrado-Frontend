@@ -9,6 +9,8 @@ import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
 import { Avatar } from '../../ui/avatar';
 import { Modal } from '../../ui/modal';
+import { IconoInteres } from '../../ui/icono-interes';
+import { UniversidadEtiqueta } from '../../ui/universidad-etiqueta';
 
 const MOTIVOS = [
   { valor: 'INAPPROPRIATE_CONTENT', texto: 'Contenido inapropiado' },
@@ -21,7 +23,7 @@ const MOTIVOS = [
 @Component({
   selector: 'app-persona',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Avatar, Modal],
+  imports: [RouterLink, Avatar, IconoInteres, Modal, UniversidadEtiqueta],
   template: `
     <a routerLink="/descubrir" class="inline-flex items-center gap-1 text-sm font-bold text-muted no-underline mb-3"><span class="icon !text-[18px]">arrow_back</span> Volver</a>
 
@@ -29,12 +31,13 @@ const MOTIVOS = [
     @else if (!persona()) { <div class="card p-10 text-center"><p class="m-0 text-muted">No encontramos a esta persona o no puedes verla.</p></div> }
     @else if (persona(); as p) {
       <article class="card overflow-hidden max-w-3xl mx-auto">
-        <div class="bg-gradient-to-br from-brand-soft to-subtle p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-5">
+        <div class="bg-subtle p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-5">
           <span class="rounded-full ring-[6px] ring-surface shadow-lg"><app-avatar [foto]="p.photoUrl" [genero]="p.profile?.gender ?? null" [nombre]="p.firstName" [tam]="132" /></span>
           <div class="text-center sm:text-left flex-1 min-w-0">
             <h1 class="font-display font-extrabold text-3xl m-0">{{ p.firstName }} {{ p.lastName }}@if (p.profile?.age != null) {<span class="font-semibold text-muted">, {{ p.profile?.age }}</span>}</h1>
+            @if (p.universityId) { <div class="mt-2 flex justify-center sm:justify-start"><app-universidad-etiqueta [universidadId]="p.universityId" [tam]="28" /></div> }
             @if (p.profile) {
-              <p class="text-muted font-semibold mt-1 mb-0">{{ p.profile.career }} · ciclo {{ p.profile.cycle }}</p>
+              <p class="text-muted font-semibold mt-1.5 mb-0">{{ p.profile.career }} · ciclo {{ p.profile.cycle }}</p>
               @if (p.profile.campus) { <p class="text-sm text-muted mt-0.5 mb-0">{{ p.profile.campus }}</p> }
             }
           </div>
@@ -65,7 +68,7 @@ const MOTIVOS = [
                 <button type="button" class="btn btn-primary flex-1" [disabled]="ocupado()" (click)="aceptar()"><span class="icon icon-fill">favorite</span> Aceptar conexión</button>
                 <button type="button" class="btn btn-ghost flex-1" [disabled]="ocupado()" (click)="rechazar()">Rechazar</button>
               }
-              @default { <button type="button" class="btn btn-primary flex-1" [disabled]="ocupado()" (click)="conectar()"><span class="icon icon-fill">favorite</span> Me interesa conectar</button> }
+              @default { <button type="button" class="btn btn-primary flex-1" [disabled]="ocupado()" (click)="conectar()"><app-icono-interes [genero]="p.profile?.gender ?? null" /> Me interesa</button> }
             }
           </div>
           <div class="flex gap-4 mt-5 text-sm font-bold">

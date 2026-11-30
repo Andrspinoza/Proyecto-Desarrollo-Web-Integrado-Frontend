@@ -35,7 +35,7 @@ interface Enlace {
 
         <form class="hidden md:flex flex-1 max-w-sm relative" role="search" (submit)="buscar($event)">
           <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-muted !text-[20px]">search</span>
-          <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes de tu universidad" [value]="texto()" (input)="texto.set($any($event.target).value)" aria-label="Buscar estudiantes" />
+          <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="texto.set($any($event.target).value)" aria-label="Buscar estudiantes" />
         </form>
 
         <nav class="hidden lg:flex items-center gap-1 ml-auto" aria-label="Principal">

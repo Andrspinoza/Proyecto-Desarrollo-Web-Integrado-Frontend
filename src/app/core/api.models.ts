@@ -56,6 +56,8 @@ export interface PerfilDatos {
 
 export interface Recomendacion {
   id: number;
+  universityId: number;
+  sameUniversity: boolean;
   firstName: string;
   lastName: string;
   age: number | null;
@@ -169,6 +171,20 @@ export interface ComunidadApi {
   creatorId: number;
   memberCount: number;
   createdAt: string;
+}
+
+export interface MiembroComunidadApi {
+  studentId: number;
+  role: 'ADMIN' | 'MEMBER';
+  joinedAt: string;
+}
+
+export interface MensajeComunidadApi {
+  id: number;
+  communityId: number;
+  authorId: number;
+  content: string;
+  sentAt: string;
 }
 
 export interface PublicacionApi {

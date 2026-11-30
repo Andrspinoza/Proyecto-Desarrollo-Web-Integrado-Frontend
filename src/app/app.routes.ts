@@ -20,6 +20,7 @@ export const routes: Routes = [
       { path: 'mensajes', loadComponent: () => import('./pages/mensajes/mensajes').then((m) => m.Mensajes) },
       { path: 'planes', loadComponent: () => import('./pages/planes/planes').then((m) => m.Planes) },
       { path: 'comunidades', loadComponent: () => import('./pages/comunidades/comunidades').then((m) => m.Comunidades) },
+      { path: 'comunidades/:id', loadComponent: () => import('./pages/comunidades/comunidad').then((m) => m.Comunidad) },
       { path: 'premium', loadComponent: () => import('./pages/premium/premium').then((m) => m.Premium) },
       { path: 'perfil', loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil) },
     ],
