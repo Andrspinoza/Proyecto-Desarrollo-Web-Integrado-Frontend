@@ -13,11 +13,12 @@ import { Avatar } from '../../ui/avatar';
 import { FotoSelector } from '../../ui/foto-selector';
 import { CamposAcademicos, CamposGustos, CamposPersonales, CamposSobreTi } from '../../ui/perfil-campos';
 import { UniBadge } from '../../ui/uni-badge';
+import { Visitantes } from '../../ui/visitantes';
 
 @Component({
   selector: 'app-perfil',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Avatar, FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge],
+  imports: [Avatar, FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge, Visitantes],
   template: `
     <div class="max-w-3xl mx-auto space-y-5">
       <section class="card overflow-hidden">
@@ -36,6 +37,8 @@ import { UniBadge } from '../../ui/uni-badge';
           </div>
         </div>
       </section>
+
+      <app-visitantes />
 
       <section class="card p-5 sm:p-7">
         <h2 class="font-display text-xl font-bold m-0 mb-4">Foto de perfil</h2>

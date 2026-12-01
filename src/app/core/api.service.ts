@@ -7,6 +7,7 @@ import {
   BloqueoApi,
   ComunidadApi,
   ConfigPagosApi,
+  VisitantesApi,
   MensajeComunidadApi,
   MiembroComunidadApi,
   ConexionApi,
@@ -138,6 +139,18 @@ export class Api {
 
   pagarPlan(plan: PlanId, token: string, email: string): Observable<SuscripcionApi> {
     return this.http.post<SuscripcionApi>(`${this.base}/subscriptions/payments`, { plan, token, email });
+  }
+
+  suscribirMensual(datos: { plan: PlanId; token: string; email: string; firstName: string; lastName: string; phone: string; address: string; city: string }): Observable<SuscripcionApi> {
+    return this.http.post<SuscripcionApi>(`${this.base}/subscriptions/recurring`, datos);
+  }
+
+  registrarVisita(id: number): Observable<unknown> {
+    return this.http.post(`${this.base}/students/${id}/views`, {});
+  }
+
+  visitantes(): Observable<VisitantesApi> {
+    return this.http.get<VisitantesApi>(`${this.base}/students/me/views`);
   }
 
   cancelarSuscripcion(): Observable<SuscripcionApi> {

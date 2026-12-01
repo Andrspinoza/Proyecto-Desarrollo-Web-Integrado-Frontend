@@ -19,17 +19,18 @@ export interface PagoCulqi {
   titulo: string;
   montoEnCentimos: number;
   correo: string;
+  soloTarjeta?: boolean;
 }
 
 const SCRIPT = 'https://js.culqi.com/checkout-js';
 const NARANJA = '#b84100';
 
 export function configuracionCulqi(pago: PagoCulqi, logo: string): unknown {
-  const metodos = { tarjeta: true, yape: true, billetera: false, bancaMovil: false, agente: false, cuotealo: false };
+  const metodos = { tarjeta: true, yape: !pago.soloTarjeta, billetera: false, bancaMovil: false, agente: false, cuotealo: false };
   return {
     settings: { title: pago.titulo, currency: 'PEN', amount: pago.montoEnCentimos },
     client: { email: pago.correo },
-    options: { lang: 'auto', installments: false, modal: true, paymentMethods: metodos, paymentMethodsSort: ['tarjeta', 'yape'] },
+    options: { lang: 'auto', installments: false, modal: true, paymentMethods: metodos, paymentMethodsSort: pago.soloTarjeta ? ['tarjeta'] : ['tarjeta', 'yape'] },
     appearance: {
       theme: 'default',
       menuType: 'sidebar',
