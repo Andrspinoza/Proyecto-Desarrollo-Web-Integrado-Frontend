@@ -215,7 +215,21 @@ export interface ConfigPagosApi {
   publicKey: string | null;
 }
 
+export interface VisitanteApi {
+  studentId: number;
+  times: number;
+  lastViewedAt: string;
+}
+
+export interface VisitantesApi {
+  people: number;
+  total: number;
+  locked: boolean;
+  visitors: VisitanteApi[];
+}
+
 export interface SuscripcionApi {
+  autoRenew?: boolean;
   studentId: number;
   plan: PlanApi;
   startedAt: string | null;

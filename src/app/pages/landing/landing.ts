@@ -300,8 +300,8 @@ export class Landing {
       beneficios: ['Perfil verificado con tu correo institucional', '5 solicitudes de conexión al día', 'Chat con tus conexiones', 'Comunidades y planes de tu universidad'],
     },
     {
-      nombre: 'Campus', precio: 'S/ 5', periodo: '/ mes', destacado: true, pronto: false, boton: 'Empezar gratis y mejorar',
-      beneficios: ['Mira quién vio tu perfil y cuántas veces', 'Mira a quién le interesas', 'Solicitudes de conexión ilimitadas', 'Mensajes ilimitados', 'Planes y juntadas sin límite'],
+      nombre: 'Campus', precio: 'S/ 4.90', periodo: '/ mes', destacado: true, pronto: false, boton: 'Empezar gratis y mejorar',
+      beneficios: ['Mira quién vio tu perfil y cuántas veces', 'Solicitudes de conexión ilimitadas', 'Mensajes ilimitados', 'Planes y juntadas sin límite'],
     },
     {
       nombre: 'Campus Pro', precio: 'Muy pronto', periodo: '', destacado: false, pronto: true, boton: '',

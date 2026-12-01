@@ -133,6 +133,7 @@ export class Persona implements OnInit {
     forkJoin({ i: this.api.intereses(), h: this.api.habilidades() }).subscribe({ next: ({ i, h }) => { this.intereses.set(i); this.habilidades.set(h); }, error: () => undefined });
     this.personas.cargar([this.id]).subscribe(() => this.cargando.set(false));
     this.refrescarConexion();
+    if (this.id !== this.auth.yo()?.id) this.api.registrarVisita(this.id).subscribe({ error: () => undefined });
   }
 
   private nombres(ids: number[], catalogo: ItemCatalogo[]): string[] {
