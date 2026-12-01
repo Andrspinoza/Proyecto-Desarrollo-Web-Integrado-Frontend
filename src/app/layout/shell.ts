@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnInit, c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { ResumenEstudiante } from '../core/api.models';
 import { Api } from '../core/api.service';
 import { Avisos } from '../core/avisos.service';
 import { AuthService } from '../core/auth.service';
@@ -35,7 +36,20 @@ interface Enlace {
 
         <form class="hidden md:flex flex-1 max-w-sm relative" role="search" (submit)="buscar($event)">
           <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-muted !text-[20px]">search</span>
-          <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="texto.set($any($event.target).value)" aria-label="Buscar estudiantes" />
+          <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="alEscribir($any($event.target).value)" (focus)="sugerenciasAbiertas.set(true)" (blur)="cerrarSugerencias()" autocomplete="off" aria-label="Buscar estudiantes" />
+          @if (sugerenciasAbiertas() && sugerencias().length > 0) {
+            <ul class="absolute top-full left-0 right-0 mt-2 list-none p-1 m-0 card shadow-lg z-50">
+              @for (r of sugerencias(); track r.id) {
+                <li>
+                  <a [routerLink]="['/personas', r.id]" (mousedown)="$event.preventDefault()" (click)="elegirSugerencia()" class="flex items-center gap-3 px-3 py-2 rounded-xl no-underline text-ink hover:bg-subtle">
+                    <app-avatar [foto]="personas.de(r.id)?.photoUrl ?? null" [genero]="personas.de(r.id)?.profile?.gender ?? null" [nombre]="r.firstName" [tam]="32" />
+                    <span class="font-bold truncate">{{ r.firstName }} {{ r.lastName }}</span>
+                  </a>
+                </li>
+              }
+              <li><button type="submit" class="w-full text-left px-3 py-2 rounded-xl border-0 bg-transparent text-brand font-bold cursor-pointer hover:bg-subtle" (mousedown)="$event.preventDefault()">Ver todos los resultados</button></li>
+            </ul>
+          }
         </form>
 
         <nav class="hidden lg:flex items-center gap-1 ml-auto" aria-label="Principal">
@@ -50,6 +64,7 @@ interface Enlace {
 
         <div class="flex items-center gap-1 lg:gap-2 ml-auto lg:ml-0">
           <app-tema-toggle />
+          <a routerLink="/premium" routerLinkActive="!text-brand" class="hidden lg:flex items-center gap-1 px-3 h-10 rounded-full text-sm font-bold text-brand bg-brand-soft no-underline"><span class="icon icon-fill !text-[20px]">workspace_premium</span>Premium</a>
           <a routerLink="/conexiones" class="relative btn btn-ghost !min-h-10 !w-10 !px-0 lg:!hidden" aria-label="Solicitudes de conexión">
             <span class="icon">notifications</span>
             @if (pendientes() + sinLeer() > 0) { <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() + sinLeer() }}</span> }
@@ -117,12 +132,15 @@ export class Shell implements OnInit {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly avisos = inject(Avisos);
-  private readonly personas = inject(PersonasService);
+  protected readonly personas = inject(PersonasService);
   private readonly tiempoReal = inject(TiempoReal);
   private readonly destruir = inject(DestroyRef);
 
   protected readonly menuAbierto = signal(false);
   protected readonly texto = signal('');
+  protected readonly sugerencias = signal<ResumenEstudiante[]>([]);
+  protected readonly sugerenciasAbiertas = signal(false);
+  private temporizador: ReturnType<typeof setTimeout> | null = null;
   protected readonly pendientes = signal(0);
   protected readonly sinLeer = signal(0);
   protected readonly enMensajes = signal(false);
@@ -182,8 +200,39 @@ export class Shell implements OnInit {
     this.menuAbierto.set(false);
   }
 
+  protected alEscribir(valor: string): void {
+    this.texto.set(valor);
+    if (this.temporizador) clearTimeout(this.temporizador);
+    const q = valor.trim();
+    if (q.length < 2) {
+      this.sugerencias.set([]);
+      return;
+    }
+    this.sugerenciasAbiertas.set(true);
+    this.temporizador = setTimeout(() => {
+      this.api.buscar(q).subscribe({
+        next: (r) => {
+          const primeros = r.slice(0, 6);
+          this.personas.cargar(primeros.map((x) => x.id)).subscribe(() => this.sugerencias.set(primeros));
+        },
+        error: () => this.sugerencias.set([]),
+      });
+    }, 250);
+  }
+
+  protected cerrarSugerencias(): void {
+    setTimeout(() => this.sugerenciasAbiertas.set(false), 150);
+  }
+
+  protected elegirSugerencia(): void {
+    this.sugerenciasAbiertas.set(false);
+    this.sugerencias.set([]);
+    this.texto.set('');
+  }
+
   protected buscar(evento: Event): void {
     evento.preventDefault();
+    this.sugerenciasAbiertas.set(false);
     const q = this.texto().trim();
     void this.router.navigate(['/descubrir'], { queryParams: q ? { q } : {} });
   }
