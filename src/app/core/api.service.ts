@@ -12,7 +12,10 @@ import {
   MiembroComunidadApi,
   ConexionApi,
   EstudianteApi,
+  CategoriaMercado,
   ItemCatalogo,
+  MotivoReporte,
+  PublicacionMercadoApi,
   JuegoApi,
   TipoJuego,
   MomentoApi,
@@ -190,6 +193,33 @@ export class Api {
 
   rendirse(id: number): Observable<JuegoApi> {
     return this.http.post<JuegoApi>(`${this.base}/games/${id}/forfeit`, {});
+  }
+
+  publicacionesMercado(categoria: CategoriaMercado | null, texto: string): Observable<PublicacionMercadoApi[]> {
+    let params = new HttpParams();
+    if (categoria) params = params.set('category', categoria);
+    if (texto.trim()) params = params.set('q', texto.trim());
+    return this.http.get<PublicacionMercadoApi[]>(`${this.base}/listings`, { params });
+  }
+
+  misPublicaciones(): Observable<PublicacionMercadoApi[]> {
+    return this.http.get<PublicacionMercadoApi[]>(`${this.base}/listings/mine`);
+  }
+
+  publicarEnMercado(datos: { category: CategoriaMercado; title: string; description: string; priceCents: number }): Observable<PublicacionMercadoApi> {
+    return this.http.post<PublicacionMercadoApi>(`${this.base}/listings`, datos);
+  }
+
+  marcarVendida(id: number): Observable<PublicacionMercadoApi> {
+    return this.http.patch<PublicacionMercadoApi>(`${this.base}/listings/${id}/sold`, {});
+  }
+
+  retirarPublicacion(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/listings/${id}`);
+  }
+
+  reportarPublicacion(id: number, reason: MotivoReporte, details: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/listings/${id}/reports`, { reason, details });
   }
 
   registrarVisita(id: number): Observable<unknown> {
