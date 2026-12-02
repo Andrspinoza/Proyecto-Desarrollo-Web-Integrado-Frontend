@@ -7,6 +7,8 @@ export const routes: Routes = [
   { path: 'acceso', canActivate: [invitadoGuard], loadComponent: () => import('./pages/acceso/acceso').then((m) => m.Acceso) },
   { path: 'olvide', canActivate: [invitadoGuard], loadComponent: () => import('./pages/clave/olvide').then((m) => m.Olvide) },
   { path: 'restablecer', loadComponent: () => import('./pages/clave/restablecer').then((m) => m.Restablecer) },
+  { path: 'terminos', data: { tipo: 'terminos' }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
+  { path: 'privacidad', data: { tipo: 'privacidad' }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
   { path: 'verificar', loadComponent: () => import('./pages/clave/verificar').then((m) => m.Verificar) },
   { path: 'bienvenida', canActivate: [authGuard], loadComponent: () => import('./pages/bienvenida/bienvenida').then((m) => m.Bienvenida) },
   {
