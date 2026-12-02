@@ -36,7 +36,7 @@ interface Enlace {
           <span>¿Qué sale?</span>
         </a>
 
-        <form class="hidden md:flex flex-1 max-w-sm relative" role="search" (submit)="buscar($event)">
+        <form class="hidden md:flex flex-1 min-w-[240px] max-w-md relative" role="search" (submit)="buscar($event)">
           <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-muted !text-[20px]">search</span>
           <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="alEscribir($any($event.target).value)" (focus)="sugerenciasAbiertas.set(true)" (blur)="cerrarSugerencias()" autocomplete="off" aria-label="Buscar estudiantes" />
           @if (sugerenciasAbiertas() && sugerencias().length > 0) {
@@ -56,10 +56,10 @@ interface Enlace {
 
         <nav class="hidden lg:flex items-center gap-1 ml-auto" aria-label="Principal">
           @for (e of enlacesVisibles(); track e.ruta) {
-            <a [routerLink]="e.ruta" routerLinkActive="!text-brand !bg-brand-soft" class="relative flex items-center gap-2 px-3 h-10 rounded-full text-sm font-bold text-muted no-underline hover:bg-subtle">
-              <span class="icon !text-[20px]">{{ e.icono }}</span>{{ e.texto }}
-              @if (e.ruta === '/conexiones' && pendientes() > 0) { <span class="min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() }}</span> }
-              @if (e.ruta === '/mensajes' && sinLeer() > 0) { <span class="min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ sinLeer() }}</span> }
+            <a [routerLink]="e.ruta" routerLinkActive="!text-brand !bg-brand-soft" [attr.aria-label]="e.texto" [title]="e.texto" class="relative flex items-center justify-center w-11 h-10 rounded-full text-muted no-underline hover:bg-subtle">
+              <span class="icon !text-[22px]">{{ e.icono }}</span>
+              @if (e.ruta === '/conexiones' && pendientes() > 0) { <span class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() }}</span> }
+              @if (e.ruta === '/mensajes' && sinLeer() > 0) { <span class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ sinLeer() }}</span> }
             </a>
           }
         </nav>
