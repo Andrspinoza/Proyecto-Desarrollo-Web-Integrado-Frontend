@@ -8,6 +8,8 @@ import { Avisos } from '../core/avisos.service';
 import { AuthService } from '../core/auth.service';
 import { PersonasService } from '../core/personas.service';
 import { Funciones } from '../core/funciones.service';
+import { CuentaService } from '../core/cuenta.service';
+import { fechaEliminacion } from '../ui/eliminar-cuenta';
 import { Momentos } from '../core/momentos';
 import { TiempoReal } from '../core/tiempo-real.service';
 import { Avatar } from '../ui/avatar';
@@ -134,6 +136,13 @@ interface Enlace {
 
     <main class="pt-14 lg:pt-16 pb-24 lg:pb-10 min-h-dvh">
       <div class="max-w-[1200px] mx-auto px-3 sm:px-4 lg:px-6 py-4 lg:py-6">
+        @if (cuenta.eliminacion()?.pending) {
+          <div class="mb-4 rounded-xl bg-danger-soft p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3" role="status">
+            <span class="icon text-danger">schedule</span>
+            <p class="m-0 flex-1 text-sm">Tu cuenta está desactivada y se eliminará el <strong>{{ fechaEliminacion() }}</strong>. Nadie puede ver tu perfil.</p>
+            <button type="button" class="btn btn-primary !min-h-10" (click)="cancelarEliminacion()">Cancelar la eliminación</button>
+          </div>
+        }
         <router-outlet />
       </div>
     </main>
@@ -149,6 +158,18 @@ interface Enlace {
         }
       </div>
     </nav>
+
+    @if (cuenta.terminos()?.mustAccept) {
+      <div class="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-terminos">
+        <div class="card p-6 sm:p-8 max-w-md w-full pop">
+          <span class="icon icon-fill text-brand !text-[40px]">gavel</span>
+          <h2 id="titulo-terminos" class="font-display text-2xl font-bold mt-2 mb-2">Actualizamos nuestros términos</h2>
+          <p class="text-sm text-muted m-0 mb-4">Para seguir usando ¿Qué sale? lee y acepta los <a routerLink="/terminos" target="_blank" class="font-bold text-brand">términos y condiciones</a> y la <a routerLink="/privacidad" target="_blank" class="font-bold text-brand">política de privacidad</a>. Confirmas también que tienes 18 años o más.</p>
+          <button type="button" class="btn btn-primary w-full !min-h-12" [disabled]="aceptando()" (click)="aceptarTerminos()">{{ aceptando() ? 'Un momento…' : 'Acepto' }}</button>
+          <button type="button" class="btn btn-ghost w-full mt-2 border-0" (click)="salir()">Ahora no, cerrar sesión</button>
+        </div>
+      </div>
+    }
   `,
 })
 export class Shell implements OnInit {
@@ -161,6 +182,9 @@ export class Shell implements OnInit {
   protected readonly funciones = inject(Funciones);
   private readonly momentos = inject(Momentos);
   private readonly destruir = inject(DestroyRef);
+  protected readonly cuenta = inject(CuentaService);
+  protected readonly aceptando = signal(false);
+  protected readonly fechaEliminacion = computed(() => fechaEliminacion(this.cuenta.eliminacion()?.scheduledFor));
 
   protected readonly menuAbierto = signal(false);
   protected readonly busquedaMovil = signal(false);
@@ -192,6 +216,7 @@ export class Shell implements OnInit {
   ngOnInit(): void {
     this.auth.cargarUniversidades().subscribe();
     this.funciones.cargar().subscribe(() => this.momentos.cargar());
+    this.cuenta.cargar();
     const token = this.auth.token();
     if (token !== null) this.tiempoReal.conectar(token);
     this.actualizarPendientes();
@@ -280,5 +305,23 @@ export class Shell implements OnInit {
 
   private actualizarPendientes(): void {
     this.api.admiradores().subscribe({ next: (a) => this.pendientes.set(a.count), error: () => undefined });
+  }
+
+  protected cancelarEliminacion(): void {
+    this.cuenta.cancelarEliminacion().subscribe({
+      next: () => this.avisos.ok('Cancelaste la eliminación. Tu cuenta sigue activa.'),
+      error: () => this.avisos.error('No pudimos cancelar la eliminación. Intenta de nuevo.'),
+    });
+  }
+
+  protected aceptarTerminos(): void {
+    this.aceptando.set(true);
+    this.cuenta.aceptarTerminos().subscribe({
+      next: () => this.aceptando.set(false),
+      error: () => {
+        this.aceptando.set(false);
+        this.avisos.error('No pudimos guardar tu aceptación. Intenta de nuevo.');
+      },
+    });
   }
 }
