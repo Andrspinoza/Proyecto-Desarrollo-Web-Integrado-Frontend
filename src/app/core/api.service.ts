@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import {
   AdmiradoresApi,
   EliminacionApi,
+  EdadApi,
   TerminosApi,
   BloqueoApi,
   ComunidadApi,
@@ -58,7 +59,7 @@ export class Api {
     return this.http.get<Universidad[]>(`${this.base}/universities`);
   }
 
-  registrar(datos: { universityId: number; email: string; password: string; firstName: string; lastName: string; acceptedTerms: boolean }): Observable<{ studentId: number; message: string }> {
+  registrar(datos: { universityId: number; email: string; password: string; firstName: string; lastName: string; birthDate: string; acceptedTerms: boolean }): Observable<{ studentId: number; message: string }> {
     return this.http.post<{ studentId: number; message: string }>(`${this.base}/auth/register`, datos);
   }
 
@@ -188,6 +189,14 @@ export class Api {
 
   confirmarEliminacion(code: string, confirmationWord: string): Observable<void> {
     return this.http.post<void>(`${this.base}/account/deletion/confirm`, { code, confirmationWord });
+  }
+
+  miEdad(): Observable<EdadApi> {
+    return this.http.get<EdadApi>(`${this.base}/students/me/age`);
+  }
+
+  completarNacimiento(birthDate: string): Observable<EdadApi> {
+    return this.http.put<EdadApi>(`${this.base}/students/me/birth-date`, { birthDate });
   }
 
   estadoTerminos(): Observable<TerminosApi> {

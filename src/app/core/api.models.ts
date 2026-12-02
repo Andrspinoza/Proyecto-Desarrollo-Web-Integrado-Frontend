@@ -406,6 +406,12 @@ export interface EliminacionApi {
   scheduledFor: string | null;
 }
 
+export interface EdadApi {
+  birthDate: string | null;
+  missing: boolean;
+  minor: boolean;
+}
+
 export interface TerminosApi {
   currentVersion: string;
   acceptedVersion: string | null;
