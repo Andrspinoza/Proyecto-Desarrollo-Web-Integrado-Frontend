@@ -28,6 +28,11 @@ const REGLAS: Regla[] = [
   ['POST', /^\/subscriptions$/, 'suscripcion_activada'],
   ['PATCH', /^\/subscriptions\/me\/cancel$/, 'suscripcion_cancelada'],
   ['GET', /^\/connections\/admirers$/, 'admiradores_vistos'],
+  ['GET', /^\/moments$/, 'momentos_abiertos'],
+  ['POST', /^\/moments$/, 'momento_publicado'],
+  ['POST', /^\/moments\/\d+\/views$/, 'momento_visto'],
+  ['GET', /^\/moments\/\d+\/viewers$/, 'momento_visitas_vistas'],
+  ['DELETE', /^\/moments\/\d+$/, 'momento_borrado'],
 ];
 
 export function eventoDeApi(metodo: string, url: string): string | null {
