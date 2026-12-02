@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { AuthService } from './auth.service';
+import { Funciones } from './funciones.service';
 
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
@@ -23,4 +24,10 @@ export const perfilGuard: CanActivateFn = () => {
     map(() => decidir()),
     catchError(() => of(router.createUrlTree(['/acceso']))),
   );
+};
+
+export const funcionGuard = (nombre: string): CanActivateFn => () => {
+  const funciones = inject(Funciones);
+  const router = inject(Router);
+  return funciones.asegurar().pipe(map(() => (funciones.activa(nombre) ? true : router.createUrlTree(['/descubrir']))));
 };

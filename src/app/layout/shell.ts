@@ -55,7 +55,7 @@ interface Enlace {
         </form>
 
         <nav class="hidden lg:flex items-center gap-1 ml-auto" aria-label="Principal">
-          @for (e of enlaces; track e.ruta) {
+          @for (e of enlacesVisibles(); track e.ruta) {
             <a [routerLink]="e.ruta" routerLinkActive="!text-brand !bg-brand-soft" class="relative flex items-center gap-2 px-3 h-10 rounded-full text-sm font-bold text-muted no-underline hover:bg-subtle">
               <span class="icon !text-[20px]">{{ e.icono }}</span>{{ e.texto }}
               @if (e.ruta === '/conexiones' && pendientes() > 0) { <span class="min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() }}</span> }
@@ -136,7 +136,7 @@ export class Shell implements OnInit {
   private readonly avisos = inject(Avisos);
   protected readonly personas = inject(PersonasService);
   private readonly tiempoReal = inject(TiempoReal);
-  private readonly funciones = inject(Funciones);
+  protected readonly funciones = inject(Funciones);
   private readonly momentos = inject(Momentos);
   private readonly destruir = inject(DestroyRef);
 
@@ -156,6 +156,7 @@ export class Shell implements OnInit {
     { ruta: '/planes', texto: 'Planes', icono: 'event' },
     { ruta: '/comunidades', texto: 'Comunidades', icono: 'diversity_3' },
   ];
+  protected readonly enlacesVisibles = computed<Enlace[]>(() => [...this.enlaces, ...(this.funciones.activa('marketplace') ? [{ ruta: '/mercado', texto: 'Mercado', icono: 'storefront' }] : [])]);
   protected readonly barraInferior: Enlace[] = [
     { ruta: '/descubrir', texto: 'Descubrir', icono: 'explore' },
     { ruta: '/conexiones', texto: 'Conexiones', icono: 'group' },
@@ -163,7 +164,7 @@ export class Shell implements OnInit {
     { ruta: '/planes', texto: 'Planes', icono: 'event' },
     { ruta: '/perfil', texto: 'Perfil', icono: 'person' },
   ];
-  protected readonly menuMovil = computed<Enlace[]>(() => [...this.enlaces, { ruta: '/premium', texto: 'Premium', icono: 'workspace_premium' }, { ruta: '/perfil', texto: 'Mi perfil', icono: 'person' }]);
+  protected readonly menuMovil = computed<Enlace[]>(() => [...this.enlaces, ...(this.funciones.activa('marketplace') ? [{ ruta: '/mercado', texto: 'Mercado', icono: 'storefront' }] : []), { ruta: '/premium', texto: 'Premium', icono: 'workspace_premium' }, { ruta: '/perfil', texto: 'Mi perfil', icono: 'person' }]);
 
   ngOnInit(): void {
     this.auth.cargarUniversidades().subscribe();

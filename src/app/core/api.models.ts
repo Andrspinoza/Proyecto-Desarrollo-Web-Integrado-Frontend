@@ -292,3 +292,19 @@ export interface JuegoApi {
   legalMoves: string[];
   updatedAt: string;
 }
+
+export type CategoriaMercado = 'BOOK' | 'CALCULATOR' | 'LAB_COAT' | 'ROOM' | 'CLASS';
+export type MotivoReporte = 'SCAM' | 'PROHIBITED_ITEM' | 'INAPPROPRIATE' | 'SPAM' | 'OTHER';
+
+export interface PublicacionMercadoApi {
+  id: number;
+  sellerId: number;
+  sellerName: string;
+  category: CategoriaMercado;
+  title: string;
+  description: string;
+  priceCents: number;
+  status: 'ACTIVE' | 'SOLD' | 'REMOVED' | 'HIDDEN';
+  mine: boolean;
+  createdAt: string;
+}

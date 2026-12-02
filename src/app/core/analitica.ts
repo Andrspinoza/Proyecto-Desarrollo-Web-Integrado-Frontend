@@ -34,6 +34,10 @@ const REGLAS: Regla[] = [
   ['GET', /^\/moments\/\d+\/viewers$/, 'momento_visitas_vistas'],
   ['DELETE', /^\/moments\/\d+$/, 'momento_borrado'],
   ['POST', /^\/games\/\d+\/moves$/, 'juego_jugada'],
+  ['GET', /^\/listings$/, 'mercado_busqueda'],
+  ['POST', /^\/listings$/, 'mercado_publicado'],
+  ['PATCH', /^\/listings\/\d+\/sold$/, 'mercado_vendido'],
+  ['POST', /^\/listings\/\d+\/reports$/, 'mercado_reporte'],
   ['POST', /^\/games\/\d+\/forfeit$/, 'juego_rendido'],
 ];
 
