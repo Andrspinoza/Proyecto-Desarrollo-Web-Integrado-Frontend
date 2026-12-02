@@ -10,6 +10,7 @@ import { PersonasService } from '../../core/personas.service';
 import { TiempoReal } from '../../core/tiempo-real.service';
 import { metaUniversidad } from '../../core/universidades';
 import { Avatar } from '../../ui/avatar';
+import { Historia } from '../../ui/historia';
 import { FotoSelector } from '../../ui/foto-selector';
 import { CamposAcademicos, CamposGustos, CamposPersonales, CamposSobreTi } from '../../ui/perfil-campos';
 import { UniBadge } from '../../ui/uni-badge';
@@ -18,13 +19,13 @@ import { Visitantes } from '../../ui/visitantes';
 @Component({
   selector: 'app-perfil',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Avatar, FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge, Visitantes],
+  imports: [Avatar, Historia, FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge, Visitantes],
   template: `
     <div class="max-w-3xl mx-auto space-y-5">
       <section class="card overflow-hidden">
         <div class="bg-subtle p-5 sm:p-7">
           <div class="flex items-center gap-4">
-            <app-avatar [foto]="fotoVista()" [genero]="estado.genero()" [nombre]="auth.nombre()" [tam]="84" />
+            <app-historia [autorId]="auth.yo()?.id ?? 0" [foto]="fotoVista()" [genero]="estado.genero()" [nombre]="auth.nombre()" [tam]="84" />
             <div class="min-w-0">
               <h1 class="font-display font-extrabold text-2xl sm:text-3xl m-0 truncate">{{ auth.yo()?.firstName }} {{ auth.yo()?.lastName }}</h1>
               <p class="text-muted text-sm mt-1 mb-0 truncate">{{ auth.yo()?.email }}</p>
