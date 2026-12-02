@@ -331,3 +331,31 @@ export interface ConfesionDetalleApi {
   confession: ConfesionApi;
   replies: RespuestaConfesionApi[];
 }
+
+export type TipoMedio = 'STICKER' | 'VOICE' | 'PHOTO_ONCE';
+
+export interface MedioChatApi {
+  id: number;
+  senderId: number;
+  recipientId: number;
+  kind: TipoMedio;
+  stickerCode: string | null;
+  seen: boolean;
+  mine: boolean;
+  createdAt: string;
+}
+
+export type ObjetivoReaccion = 'MESSAGE' | 'MEDIA';
+
+export interface ReaccionApi {
+  target: ObjetivoReaccion;
+  targetId: number;
+  reactorId: number;
+  emoji: string | null;
+}
+
+export interface EventoChatExtraApi {
+  type: 'MEDIA' | 'REACTION';
+  media: MedioChatApi | null;
+  reaction: ReaccionApi | null;
+}

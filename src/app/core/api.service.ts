@@ -13,7 +13,11 @@ import {
   ConexionApi,
   EstudianteApi,
   CategoriaMercado,
+  EventoChatExtraApi,
   ItemCatalogo,
+  MedioChatApi,
+  ObjetivoReaccion,
+  ReaccionApi,
   MotivoReporte,
   PublicacionMercadoApi,
   ConfesionApi,
@@ -251,6 +255,44 @@ export class Api {
 
   reportarRespuesta(id: number, reason: MotivoConfesion): Observable<void> {
     return this.http.post<void>(`${this.base}/confessions/replies/${id}/reports`, { reason });
+  }
+
+  mediosDeChat(otro: number): Observable<MedioChatApi[]> {
+    return this.http.get<MedioChatApi[]>(`${this.base}/chat-extras/conversations/${otro}`);
+  }
+
+  enviarSticker(recipientId: number, code: string): Observable<MedioChatApi> {
+    return this.http.post<MedioChatApi>(`${this.base}/chat-extras/stickers`, { recipientId, code });
+  }
+
+  enviarNotaDeVoz(recipientId: number, audio: Blob): Observable<MedioChatApi> {
+    const formulario = new FormData();
+    formulario.append('recipientId', String(recipientId));
+    formulario.append('file', audio, 'voz');
+    return this.http.post<MedioChatApi>(`${this.base}/chat-extras/voice`, formulario);
+  }
+
+  enviarFotoUnaVista(recipientId: number, foto: Blob): Observable<MedioChatApi> {
+    const formulario = new FormData();
+    formulario.append('recipientId', String(recipientId));
+    formulario.append('file', foto, 'foto.jpg');
+    return this.http.post<MedioChatApi>(`${this.base}/chat-extras/photos`, formulario);
+  }
+
+  audioDeChat(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/chat-extras/media/${id}/audio`, { responseType: 'blob' });
+  }
+
+  abrirFotoUnaVista(id: number): Observable<Blob> {
+    return this.http.post(`${this.base}/chat-extras/media/${id}/open`, {}, { responseType: 'blob' });
+  }
+
+  reaccionar(target: ObjetivoReaccion, targetId: number, emoji: string): Observable<void> {
+    return this.http.put<void>(`${this.base}/chat-extras/reactions`, { target, targetId, emoji });
+  }
+
+  reacciones(target: ObjetivoReaccion, ids: number[]): Observable<ReaccionApi[]> {
+    return this.http.get<ReaccionApi[]>(`${this.base}/chat-extras/reactions`, { params: new HttpParams().set('target', target).set('ids', ids.join(',')) });
   }
 
   registrarVisita(id: number): Observable<unknown> {
