@@ -13,6 +13,8 @@ import {
   ConexionApi,
   EstudianteApi,
   ItemCatalogo,
+  MomentoApi,
+  MomentoVisitantesApi,
   MeetupApi,
   MeetupDatos,
   MensajeApi,
@@ -143,6 +145,33 @@ export class Api {
 
   suscribirMensual(datos: { plan: PlanId; token: string; email: string; firstName: string; lastName: string; phone: string; address: string; city: string }): Observable<SuscripcionApi> {
     return this.http.post<SuscripcionApi>(`${this.base}/subscriptions/recurring`, datos);
+  }
+
+  funciones(): Observable<Record<string, boolean>> {
+    return this.http.get<Record<string, boolean>>(`${this.base}/features`);
+  }
+
+  momentos(): Observable<MomentoApi[]> {
+    return this.http.get<MomentoApi[]>(`${this.base}/moments`);
+  }
+
+  publicarMomento(texto: string, foto: Blob | null): Observable<unknown> {
+    const formulario = new FormData();
+    if (texto.trim()) formulario.append('text', texto.trim());
+    if (foto) formulario.append('file', foto, 'momento.jpg');
+    return this.http.post(`${this.base}/moments`, formulario);
+  }
+
+  verMomento(id: number): Observable<unknown> {
+    return this.http.post(`${this.base}/moments/${id}/views`, {});
+  }
+
+  visitantesDeMomento(id: number): Observable<MomentoVisitantesApi> {
+    return this.http.get<MomentoVisitantesApi>(`${this.base}/moments/${id}/viewers`);
+  }
+
+  borrarMomento(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/moments/${id}`);
   }
 
   registrarVisita(id: number): Observable<unknown> {

@@ -249,3 +249,31 @@ export interface AdmiradoresApi {
   teaserUrls: string[];
   admirers: AdmiradorApi[];
 }
+
+export interface MomentoApi {
+  id: number;
+  authorId: number;
+  authorName: string;
+  authorPhotoUrl: string | null;
+  text: string | null;
+  photoUrl: string | null;
+  createdAt: string;
+  expiresAt: string;
+  mine: boolean;
+  fromConnection: boolean;
+  seenByMe: boolean;
+}
+
+export interface MomentoVisitanteApi {
+  studentId: number;
+  name: string;
+  photoUrl: string | null;
+  times: number;
+  lastViewedAt: string;
+}
+
+export interface MomentoVisitantesApi {
+  people: number;
+  total: number;
+  viewers: MomentoVisitanteApi[];
+}

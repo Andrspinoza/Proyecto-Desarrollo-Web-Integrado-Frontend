@@ -7,6 +7,8 @@ import { Api } from '../core/api.service';
 import { Avisos } from '../core/avisos.service';
 import { AuthService } from '../core/auth.service';
 import { PersonasService } from '../core/personas.service';
+import { Funciones } from '../core/funciones.service';
+import { Momentos } from '../core/momentos';
 import { TiempoReal } from '../core/tiempo-real.service';
 import { Avatar } from '../ui/avatar';
 import { UniBadge } from '../ui/uni-badge';
@@ -156,6 +158,8 @@ export class Shell implements OnInit {
   private readonly avisos = inject(Avisos);
   protected readonly personas = inject(PersonasService);
   private readonly tiempoReal = inject(TiempoReal);
+  private readonly funciones = inject(Funciones);
+  private readonly momentos = inject(Momentos);
   private readonly destruir = inject(DestroyRef);
 
   protected readonly menuAbierto = signal(false);
@@ -186,6 +190,7 @@ export class Shell implements OnInit {
 
   ngOnInit(): void {
     this.auth.cargarUniversidades().subscribe();
+    this.funciones.cargar().subscribe(() => this.momentos.cargar());
     const token = this.auth.token();
     if (token !== null) this.tiempoReal.conectar(token);
     this.actualizarPendientes();
