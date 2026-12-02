@@ -65,6 +65,9 @@ interface Enlace {
         </nav>
 
         <div class="flex items-center gap-1 lg:gap-2 ml-auto lg:ml-0">
+          <button type="button" class="md:hidden btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Buscar estudiantes" [attr.aria-expanded]="busquedaMovil()" (click)="alternarBusquedaMovil()">
+            <span class="icon">{{ busquedaMovil() ? 'close' : 'search' }}</span>
+          </button>
           <app-tema-toggle />
           <a routerLink="/premium" routerLinkActive="!text-brand" class="hidden lg:flex items-center gap-1 px-3 h-10 rounded-full text-sm font-bold text-brand bg-brand-soft no-underline"><span class="icon icon-fill !text-[20px]">workspace_premium</span>Premium</a>
           <a routerLink="/conexiones" class="relative btn btn-ghost !min-h-10 !w-10 !px-0 lg:!hidden" aria-label="Solicitudes de conexión">
@@ -77,6 +80,25 @@ interface Enlace {
           </a>
         </div>
       </div>
+      @if (busquedaMovil()) {
+        <form class="md:hidden relative px-3 pb-3" role="search" (submit)="buscar($event)">
+          <span class="icon absolute left-6 top-[calc(50%-6px)] -translate-y-1/2 text-muted !text-[20px]">search</span>
+          <input name="qm" type="search" class="field !min-h-11 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="alEscribir($any($event.target).value)" autocomplete="off" aria-label="Buscar estudiantes" />
+          @if (sugerencias().length > 0) {
+            <ul class="absolute top-full left-3 right-3 mt-1 list-none p-1 m-0 card shadow-lg z-50">
+              @for (r of sugerencias(); track r.id) {
+                <li>
+                  <a [routerLink]="['/personas', r.id]" (click)="elegirSugerencia(); busquedaMovil.set(false)" class="flex items-center gap-3 px-3 py-2 rounded-xl no-underline text-ink hover:bg-subtle">
+                    <app-avatar [foto]="personas.de(r.id)?.photoUrl ?? null" [genero]="personas.de(r.id)?.profile?.gender ?? null" [nombre]="r.firstName" [tam]="32" />
+                    <span class="font-bold truncate">{{ r.firstName }} {{ r.lastName }}</span>
+                  </a>
+                </li>
+              }
+              <li><button type="submit" class="w-full text-left px-3 py-2 rounded-xl border-0 bg-transparent text-brand font-bold cursor-pointer hover:bg-subtle">Ver todos los resultados</button></li>
+            </ul>
+          }
+        </form>
+      }
     </header>
 
     @if (menuAbierto()) {
@@ -141,6 +163,7 @@ export class Shell implements OnInit {
   private readonly destruir = inject(DestroyRef);
 
   protected readonly menuAbierto = signal(false);
+  protected readonly busquedaMovil = signal(false);
   protected readonly texto = signal('');
   protected readonly sugerencias = signal<ResumenEstudiante[]>([]);
   protected readonly sugerenciasAbiertas = signal(false);
@@ -226,6 +249,11 @@ export class Shell implements OnInit {
     }, 250);
   }
 
+  protected alternarBusquedaMovil(): void {
+    this.busquedaMovil.update((v) => !v);
+    if (!this.busquedaMovil()) this.sugerencias.set([]);
+  }
+
   protected cerrarSugerencias(): void {
     setTimeout(() => this.sugerenciasAbiertas.set(false), 150);
   }
@@ -238,6 +266,7 @@ export class Shell implements OnInit {
 
   protected buscar(evento: Event): void {
     evento.preventDefault();
+    this.busquedaMovil.set(false);
     this.sugerenciasAbiertas.set(false);
     const q = this.texto().trim();
     void this.router.navigate(['/descubrir'], { queryParams: q ? { q } : {} });
