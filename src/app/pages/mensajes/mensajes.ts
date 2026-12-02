@@ -10,11 +10,13 @@ import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
 import { TiempoReal } from '../../core/tiempo-real.service';
 import { Avatar } from '../../ui/avatar';
+import { Juegos } from '../../ui/juegos';
+import { Funciones } from '../../core/funciones.service';
 
 @Component({
   selector: 'app-mensajes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, Avatar],
+  imports: [RouterLink, DatePipe, Avatar, Juegos],
   template: `
     <div class="card overflow-hidden grid md:grid-cols-[300px_1fr] h-[calc(100dvh-9.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[420px]">
       <aside class="border-r border-line overflow-y-auto" [class.hidden]="seleccionado() !== null" [class.md:block]="true">
@@ -50,6 +52,8 @@ import { Avatar } from '../../ui/avatar';
             <a routerLink="/planes" class="btn btn-ghost !min-h-10"><span class="icon !text-[20px]">event</span><span class="hidden sm:inline">Proponer un plan</span></a>
           </header>
 
+          @if (funciones.activa('games')) { <app-juegos [otroId]="id" [nombre]="personas.de(id)?.firstName ?? 'tu conexión'" [foto]="personas.de(id)?.photoUrl ?? null" /> }
+
           <div #hilo class="flex-1 overflow-y-auto p-4 space-y-2 bg-canvas" aria-live="polite">
             @if (mensajes().length === 0) {
               <div class="text-center py-8">
@@ -84,6 +88,7 @@ import { Avatar } from '../../ui/avatar';
 export class Mensajes implements OnInit {
   protected readonly personas = inject(PersonasService);
   protected readonly auth = inject(AuthService);
+  protected readonly funciones = inject(Funciones);
   private readonly api = inject(Api);
   private readonly avisos = inject(Avisos);
   private readonly tiempoReal = inject(TiempoReal);

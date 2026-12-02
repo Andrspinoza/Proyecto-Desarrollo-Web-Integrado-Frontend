@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Client } from '@stomp/stompjs';
 import { Subject } from 'rxjs';
-import { AvisoMatch, MensajeApi, MensajeComunidadApi } from './api.models';
+import { AvisoMatch, JuegoApi, MensajeApi, MensajeComunidadApi } from './api.models';
 
 @Injectable({ providedIn: 'root' })
 export class TiempoReal {
@@ -9,6 +9,7 @@ export class TiempoReal {
   readonly mensajes = new Subject<MensajeApi>();
   readonly matches = new Subject<AvisoMatch>();
   readonly mensajesComunidad = new Subject<MensajeComunidadApi>();
+  readonly juegos = new Subject<JuegoApi>();
   readonly conectado = signal(false);
 
   conectar(token: string): void {
@@ -24,6 +25,7 @@ export class TiempoReal {
         this.conectado.set(true);
         cliente.subscribe('/user/queue/messages', (marco) => this.mensajes.next(JSON.parse(marco.body) as MensajeApi));
         cliente.subscribe('/user/queue/matches', (marco) => this.matches.next(JSON.parse(marco.body) as AvisoMatch));
+        cliente.subscribe('/user/queue/games', (marco) => this.juegos.next(JSON.parse(marco.body) as JuegoApi));
         cliente.subscribe('/user/queue/communities', (marco) => this.mensajesComunidad.next(JSON.parse(marco.body) as MensajeComunidadApi));
       },
       onWebSocketClose: () => this.conectado.set(false),
