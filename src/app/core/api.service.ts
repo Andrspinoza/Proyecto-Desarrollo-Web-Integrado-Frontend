@@ -13,6 +13,8 @@ import {
   ConexionApi,
   EstudianteApi,
   ItemCatalogo,
+  JuegoApi,
+  TipoJuego,
   MomentoApi,
   MomentoVisitantesApi,
   MeetupApi,
@@ -172,6 +174,22 @@ export class Api {
 
   borrarMomento(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/moments/${id}`);
+  }
+
+  juegosCon(otro: number): Observable<JuegoApi[]> {
+    return this.http.get<JuegoApi[]>(`${this.base}/games`, { params: new HttpParams().set('with', otro) });
+  }
+
+  iniciarJuego(opponentId: number, type: TipoJuego): Observable<JuegoApi> {
+    return this.http.post<JuegoApi>(`${this.base}/games`, { opponentId, type });
+  }
+
+  jugar(id: number, move: string): Observable<JuegoApi> {
+    return this.http.post<JuegoApi>(`${this.base}/games/${id}/moves`, { move });
+  }
+
+  rendirse(id: number): Observable<JuegoApi> {
+    return this.http.post<JuegoApi>(`${this.base}/games/${id}/forfeit`, {});
   }
 
   registrarVisita(id: number): Observable<unknown> {

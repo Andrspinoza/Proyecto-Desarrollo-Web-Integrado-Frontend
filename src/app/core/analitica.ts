@@ -33,6 +33,8 @@ const REGLAS: Regla[] = [
   ['POST', /^\/moments\/\d+\/views$/, 'momento_visto'],
   ['GET', /^\/moments\/\d+\/viewers$/, 'momento_visitas_vistas'],
   ['DELETE', /^\/moments\/\d+$/, 'momento_borrado'],
+  ['POST', /^\/games\/\d+\/moves$/, 'juego_jugada'],
+  ['POST', /^\/games\/\d+\/forfeit$/, 'juego_rendido'],
 ];
 
 export function eventoDeApi(metodo: string, url: string): string | null {

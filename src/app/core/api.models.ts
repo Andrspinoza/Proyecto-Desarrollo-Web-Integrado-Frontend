@@ -277,3 +277,18 @@ export interface MomentoVisitantesApi {
   total: number;
   viewers: MomentoVisitanteApi[];
 }
+
+export type TipoJuego = 'TIC_TAC_TOE' | 'CONNECT_FOUR' | 'CHESS' | 'SUMMIT_JUMP';
+
+export interface JuegoApi {
+  id: number;
+  type: TipoJuego;
+  playerOneId: number;
+  playerTwoId: number;
+  status: 'ACTIVE' | 'FINISHED' | 'DRAW';
+  state: string;
+  turnPlayerId: number | null;
+  winnerId: number | null;
+  legalMoves: string[];
+  updatedAt: string;
+}
