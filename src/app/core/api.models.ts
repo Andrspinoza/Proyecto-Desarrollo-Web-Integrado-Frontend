@@ -359,3 +359,44 @@ export interface EventoChatExtraApi {
   media: MedioChatApi | null;
   reaction: ReaccionApi | null;
 }
+
+export type TipoMaterial = 'NOTES' | 'SUMMARY' | 'SLIDES' | 'PRACTICE' | 'OTHER';
+export type MotivoAcademico = 'WRONG_INFO' | 'OFFENSIVE' | 'PRIVATE_INFO' | 'CHEATING' | 'SPAM' | 'OTHER';
+
+export interface ItemAcademicoApi {
+  id: number;
+  name: string;
+}
+
+export interface MaterialApi {
+  id: number;
+  courseId: number;
+  courseName: string | null;
+  professorId: number | null;
+  professorName: string | null;
+  kind: TipoMaterial;
+  title: string;
+  description: string;
+  contentType: string;
+  mine: boolean;
+  createdAt: string;
+}
+
+export interface ResenaApi {
+  id: number;
+  rating: number;
+  difficulty: number;
+  text: string;
+  courseName: string | null;
+  mine: boolean;
+  createdAt: string;
+}
+
+export interface ProfesorDetalleApi {
+  id: number;
+  name: string;
+  averageRating: number;
+  averageDifficulty: number;
+  reviewCount: number;
+  reviews: ResenaApi[];
+}
