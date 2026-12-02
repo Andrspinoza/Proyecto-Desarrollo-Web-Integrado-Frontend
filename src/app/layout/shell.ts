@@ -179,7 +179,7 @@ export class Shell implements OnInit {
     { ruta: '/planes', texto: 'Planes', icono: 'event' },
     { ruta: '/comunidades', texto: 'Comunidades', icono: 'diversity_3' },
   ];
-  protected readonly enlacesVisibles = computed<Enlace[]>(() => [...this.enlaces, ...(this.funciones.activa('marketplace') ? [{ ruta: '/mercado', texto: 'Mercado', icono: 'storefront' }] : []), ...(this.funciones.activa('confessions') ? [{ ruta: '/confesiones', texto: 'Confesiones', icono: 'forum' }] : [])]);
+  protected readonly enlacesVisibles = computed<Enlace[]>(() => [...this.enlaces, ...(this.funciones.activa('marketplace') ? [{ ruta: '/mercado', texto: 'Mercado', icono: 'storefront' }] : []), ...(this.funciones.activa('confessions') ? [{ ruta: '/confesiones', texto: 'Confesiones', icono: 'forum' }] : []), ...(this.funciones.activa('academics') ? [{ ruta: '/academico', texto: 'Académico', icono: 'school' }] : [])]);
   protected readonly barraInferior: Enlace[] = [
     { ruta: '/descubrir', texto: 'Descubrir', icono: 'explore' },
     { ruta: '/conexiones', texto: 'Conexiones', icono: 'group' },
@@ -187,7 +187,7 @@ export class Shell implements OnInit {
     { ruta: '/planes', texto: 'Planes', icono: 'event' },
     { ruta: '/perfil', texto: 'Perfil', icono: 'person' },
   ];
-  protected readonly menuMovil = computed<Enlace[]>(() => [...this.enlaces, ...(this.funciones.activa('marketplace') ? [{ ruta: '/mercado', texto: 'Mercado', icono: 'storefront' }] : []), ...(this.funciones.activa('confessions') ? [{ ruta: '/confesiones', texto: 'Confesiones', icono: 'forum' }] : []), { ruta: '/premium', texto: 'Premium', icono: 'workspace_premium' }, { ruta: '/perfil', texto: 'Mi perfil', icono: 'person' }]);
+  protected readonly menuMovil = computed<Enlace[]>(() => [...this.enlaces, ...(this.funciones.activa('marketplace') ? [{ ruta: '/mercado', texto: 'Mercado', icono: 'storefront' }] : []), ...(this.funciones.activa('confessions') ? [{ ruta: '/confesiones', texto: 'Confesiones', icono: 'forum' }] : []), ...(this.funciones.activa('academics') ? [{ ruta: '/academico', texto: 'Académico', icono: 'school' }] : []), { ruta: '/premium', texto: 'Premium', icono: 'workspace_premium' }, { ruta: '/perfil', texto: 'Mi perfil', icono: 'person' }]);
 
   ngOnInit(): void {
     this.auth.cargarUniversidades().subscribe();

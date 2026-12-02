@@ -14,7 +14,12 @@ import {
   EstudianteApi,
   CategoriaMercado,
   EventoChatExtraApi,
+  ItemAcademicoApi,
   ItemCatalogo,
+  MaterialApi,
+  MotivoAcademico,
+  ProfesorDetalleApi,
+  TipoMaterial,
   MedioChatApi,
   ObjetivoReaccion,
   ReaccionApi,
@@ -293,6 +298,60 @@ export class Api {
 
   reacciones(target: ObjetivoReaccion, ids: number[]): Observable<ReaccionApi[]> {
     return this.http.get<ReaccionApi[]>(`${this.base}/chat-extras/reactions`, { params: new HttpParams().set('target', target).set('ids', ids.join(',')) });
+  }
+
+  cursosAcademicos(texto: string): Observable<ItemAcademicoApi[]> {
+    return this.http.get<ItemAcademicoApi[]>(`${this.base}/academics/courses`, { params: new HttpParams().set('q', texto) });
+  }
+
+  agregarCurso(name: string): Observable<ItemAcademicoApi> {
+    return this.http.post<ItemAcademicoApi>(`${this.base}/academics/courses`, { name });
+  }
+
+  profesores(texto: string): Observable<ItemAcademicoApi[]> {
+    return this.http.get<ItemAcademicoApi[]>(`${this.base}/academics/professors`, { params: new HttpParams().set('q', texto) });
+  }
+
+  agregarProfesor(name: string): Observable<ItemAcademicoApi> {
+    return this.http.post<ItemAcademicoApi>(`${this.base}/academics/professors`, { name });
+  }
+
+  profesor(id: number): Observable<ProfesorDetalleApi> {
+    return this.http.get<ProfesorDetalleApi>(`${this.base}/academics/professors/${id}`);
+  }
+
+  resenarProfesor(id: number, datos: { rating: number; difficulty: number; courseId: number | null; text: string }): Observable<void> {
+    return this.http.post<void>(`${this.base}/academics/professors/${id}/reviews`, datos);
+  }
+
+  materiales(cursoId: number | null, profesorId: number | null): Observable<MaterialApi[]> {
+    let params = new HttpParams();
+    if (cursoId) params = params.set('courseId', cursoId);
+    if (profesorId) params = params.set('professorId', profesorId);
+    return this.http.get<MaterialApi[]>(`${this.base}/academics/materials`, { params });
+  }
+
+  compartirMaterial(datos: { courseId: number; professorId: number | null; kind: TipoMaterial; title: string; description: string; archivo: Blob; nombre: string }): Observable<unknown> {
+    const formulario = new FormData();
+    formulario.append('courseId', String(datos.courseId));
+    if (datos.professorId) formulario.append('professorId', String(datos.professorId));
+    formulario.append('kind', datos.kind);
+    formulario.append('title', datos.title);
+    formulario.append('description', datos.description);
+    formulario.append('file', datos.archivo, datos.nombre);
+    return this.http.post(`${this.base}/academics/materials`, formulario);
+  }
+
+  archivoMaterial(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/academics/materials/${id}/file`, { responseType: 'blob' });
+  }
+
+  retirarMaterial(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/academics/materials/${id}`);
+  }
+
+  reportarAcademico(target: 'MATERIAL' | 'REVIEW', targetId: number, reason: MotivoAcademico): Observable<void> {
+    return this.http.post<void>(`${this.base}/academics/reports`, { target, targetId, reason });
   }
 
   registrarVisita(id: number): Observable<unknown> {
