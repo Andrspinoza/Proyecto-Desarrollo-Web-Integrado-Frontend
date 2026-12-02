@@ -39,6 +39,13 @@ jobs:
           printf '%s\n' "$TRUSTED_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
       - name: Publicar archivos de la versión de prueba
+        env:
+          COMMIT_SHA: ${{ github.sha }}
         run: |
+          vigente="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$vigente" != "$COMMIT_SHA" ]; then
+            echo "main ya está en $vigente; no publico $COMMIT_SHA, que es más viejo"
+            exit 0
+          fi
           rsync -az -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes' \
             dist/quesale-frontend/browser/ quesale-ci@144.126.129.152:/
