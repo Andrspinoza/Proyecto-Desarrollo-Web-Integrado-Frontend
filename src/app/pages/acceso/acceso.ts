@@ -81,6 +81,13 @@ type Modo = 'login' | 'registro';
                   @if (modo() === 'registro') { <p class="text-xs text-muted mt-1 mb-0">Mínimo 8 caracteres.</p> }
                 </div>
 
+                @if (modo() === 'registro') {
+                  <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand)]" [checked]="aceptaTerminos()" (change)="aceptaTerminos.set($any($event.target).checked)" />
+                    <span>Tengo 18 años o más y acepto los <a routerLink="/terminos" target="_blank" class="font-bold text-brand">términos y condiciones</a> y la <a routerLink="/privacidad" target="_blank" class="font-bold text-brand">política de privacidad</a>.</span>
+                  </label>
+                }
+
                 @if (error()) { <p class="error-text m-0 flex items-start gap-1.5"><span class="icon !text-[18px]">error</span>{{ error() }}</p> }
                 @if (necesitaVerificar()) {
                   <div class="rounded-xl bg-warn-soft p-3 text-sm">
@@ -117,6 +124,7 @@ export class Acceso implements OnInit, OnDestroy {
   protected readonly error = signal('');
   protected readonly enviado = signal(false);
   protected readonly necesitaVerificar = signal(false);
+  protected readonly aceptaTerminos = signal(false);
 
   protected readonly dominio = computed(() => this.auth.universidades().find((u) => u.id === this.universidadId())?.emailDomain ?? null);
 
@@ -203,8 +211,9 @@ export class Acceso implements OnInit, OnDestroy {
     if (!nombreValido(this.nombres()) || !nombreValido(this.apellidos())) return this.error.set('Escribe tu nombre real: solo letras (y apóstrofo, como O’Brien) y cada palabra con mayúscula inicial, como «Ana Lucía Pérez».');
     if (!correoEsDeLaUniversidad(this.correo(), this.dominio())) return this.error.set(`Usa tu correo institucional, que termina en @${this.dominio()}.`);
     if (this.clave().length < 8) return this.error.set('La contraseña debe tener al menos 8 caracteres.');
+    if (!this.aceptaTerminos()) return this.error.set('Para crear tu cuenta debes aceptar los términos y la política de privacidad.');
     this.cargando.set(true);
-    this.api.registrar({ universityId: universidadId, email: this.correo().trim(), password: this.clave(), firstName: this.nombres().trim(), lastName: this.apellidos().trim() }).subscribe({
+    this.api.registrar({ universityId: universidadId, email: this.correo().trim(), password: this.clave(), firstName: this.nombres().trim(), lastName: this.apellidos().trim(), acceptedTerms: true }).subscribe({
       next: () => {
         this.cargando.set(false);
         this.enviado.set(true);
