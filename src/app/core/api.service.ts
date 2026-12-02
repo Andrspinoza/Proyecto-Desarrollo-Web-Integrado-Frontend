@@ -195,7 +195,7 @@ export class Api {
     return this.http.post<JuegoApi>(`${this.base}/games/${id}/forfeit`, {});
   }
 
-  publicaciones(categoria: CategoriaMercado | null, texto: string): Observable<PublicacionMercadoApi[]> {
+  publicacionesMercado(categoria: CategoriaMercado | null, texto: string): Observable<PublicacionMercadoApi[]> {
     let params = new HttpParams();
     if (categoria) params = params.set('category', categoria);
     if (texto.trim()) params = params.set('q', texto.trim());
@@ -206,7 +206,7 @@ export class Api {
     return this.http.get<PublicacionMercadoApi[]>(`${this.base}/listings/mine`);
   }
 
-  publicar(datos: { category: CategoriaMercado; title: string; description: string; priceCents: number }): Observable<PublicacionMercadoApi> {
+  publicarEnMercado(datos: { category: CategoriaMercado; title: string; description: string; priceCents: number }): Observable<PublicacionMercadoApi> {
     return this.http.post<PublicacionMercadoApi>(`${this.base}/listings`, datos);
   }
 

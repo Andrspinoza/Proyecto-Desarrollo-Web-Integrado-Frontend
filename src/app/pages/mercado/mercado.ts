@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import { CategoriaMercado, MotivoReporte, PublicacionMercadoApi } from '../../core/api.models';
 import { Api } from '../../core/api.service';
 import { AnaliticaService } from '../../core/analitica';
@@ -167,7 +168,7 @@ export class Mercado implements OnInit {
     }
     this.error.set('');
     this.ocupado.set(true);
-    this.api.publicar({ category: this.nuevaCategoria(), title: this.titulo(), description: this.descripcion(), priceCents: centimos }).subscribe({
+    this.api.publicarEnMercado({ category: this.nuevaCategoria(), title: this.titulo(), description: this.descripcion(), priceCents: centimos }).subscribe({
       next: () => {
         this.ocupado.set(false);
         this.publicando.set(false);
@@ -209,7 +210,7 @@ export class Mercado implements OnInit {
     });
   }
 
-  private accion(llamada: ReturnType<Api['marcarVendida']> | ReturnType<Api['retirarPublicacion']>, mensaje: string): void {
+  private accion(llamada: Observable<unknown>, mensaje: string): void {
     this.ocupado.set(true);
     llamada.subscribe({
       next: () => {
@@ -226,7 +227,7 @@ export class Mercado implements OnInit {
 
   private cargar(): void {
     this.cargando.set(true);
-    const fuente = this.mias() ? this.api.misPublicaciones() : this.api.publicaciones(this.categoria(), this.texto());
+    const fuente = this.mias() ? this.api.misPublicaciones() : this.api.publicacionesMercado(this.categoria(), this.texto());
     fuente.subscribe({
       next: (l) => {
         this.lista.set(l);
