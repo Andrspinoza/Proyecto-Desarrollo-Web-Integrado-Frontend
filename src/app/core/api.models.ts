@@ -308,3 +308,26 @@ export interface PublicacionMercadoApi {
   mine: boolean;
   createdAt: string;
 }
+
+export type MotivoConfesion = 'HARASSMENT' | 'HATE' | 'PRIVATE_INFO' | 'SEXUAL' | 'SELF_HARM' | 'SPAM' | 'OTHER';
+
+export interface ConfesionApi {
+  id: number;
+  text: string;
+  createdAt: string;
+  replyCount: number;
+  mine: boolean;
+}
+
+export interface RespuestaConfesionApi {
+  id: number;
+  text: string;
+  createdAt: string;
+  revealedName: string | null;
+  mine: boolean;
+}
+
+export interface ConfesionDetalleApi {
+  confession: ConfesionApi;
+  replies: RespuestaConfesionApi[];
+}

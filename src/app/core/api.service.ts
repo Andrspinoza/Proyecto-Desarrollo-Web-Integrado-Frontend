@@ -16,6 +16,9 @@ import {
   ItemCatalogo,
   MotivoReporte,
   PublicacionMercadoApi,
+  ConfesionApi,
+  ConfesionDetalleApi,
+  MotivoConfesion,
   JuegoApi,
   TipoJuego,
   MomentoApi,
@@ -220,6 +223,34 @@ export class Api {
 
   reportarPublicacion(id: number, reason: MotivoReporte, details: string): Observable<void> {
     return this.http.post<void>(`${this.base}/listings/${id}/reports`, { reason, details });
+  }
+
+  muroConfesiones(): Observable<ConfesionApi[]> {
+    return this.http.get<ConfesionApi[]>(`${this.base}/confessions`);
+  }
+
+  confesion(id: number): Observable<ConfesionDetalleApi> {
+    return this.http.get<ConfesionDetalleApi>(`${this.base}/confessions/${id}`);
+  }
+
+  publicarConfesion(text: string): Observable<unknown> {
+    return this.http.post(`${this.base}/confessions`, { text });
+  }
+
+  retirarConfesion(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/confessions/${id}`);
+  }
+
+  responderConfesion(id: number, text: string, reveal: boolean): Observable<unknown> {
+    return this.http.post(`${this.base}/confessions/${id}/replies`, { text, reveal });
+  }
+
+  reportarConfesion(id: number, reason: MotivoConfesion): Observable<void> {
+    return this.http.post<void>(`${this.base}/confessions/${id}/reports`, { reason });
+  }
+
+  reportarRespuesta(id: number, reason: MotivoConfesion): Observable<void> {
+    return this.http.post<void>(`${this.base}/confessions/replies/${id}/reports`, { reason });
   }
 
   registrarVisita(id: number): Observable<unknown> {
