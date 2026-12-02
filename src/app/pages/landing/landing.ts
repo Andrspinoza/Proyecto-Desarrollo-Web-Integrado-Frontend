@@ -222,7 +222,7 @@ interface PerfilEjemplo {
     <footer class="border-t border-line bg-surface">
       <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 text-xs text-muted flex flex-col sm:flex-row gap-2 justify-between">
         <span>© 2026 ¿Qué sale? · Los logos son marcas de sus respectivas universidades.</span>
-        <span>Por y para estudiantes universitarios</span>
+        <span class="flex gap-4"><a routerLink="/terminos" class="text-muted">Términos y condiciones</a><a routerLink="/privacidad" class="text-muted">Política de privacidad</a></span>
       </div>
     </footer>
   `,

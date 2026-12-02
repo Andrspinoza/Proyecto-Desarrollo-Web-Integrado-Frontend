@@ -4,6 +4,9 @@ import { Observable, catchError, of, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   AdmiradoresApi,
+  EliminacionApi,
+  EdadApi,
+  TerminosApi,
   BloqueoApi,
   ComunidadApi,
   ConfigPagosApi,
@@ -56,7 +59,7 @@ export class Api {
     return this.http.get<Universidad[]>(`${this.base}/universities`);
   }
 
-  registrar(datos: { universityId: number; email: string; password: string; firstName: string; lastName: string }): Observable<{ studentId: number; message: string }> {
+  registrar(datos: { universityId: number; email: string; password: string; firstName: string; lastName: string; birthDate: string; acceptedTerms: boolean }): Observable<{ studentId: number; message: string }> {
     return this.http.post<{ studentId: number; message: string }>(`${this.base}/auth/register`, datos);
   }
 
@@ -166,6 +169,42 @@ export class Api {
 
   funciones(): Observable<Record<string, boolean>> {
     return this.http.get<Record<string, boolean>>(`${this.base}/features`);
+  }
+
+  estadoEliminacion(): Observable<EliminacionApi> {
+    return this.http.get<EliminacionApi>(`${this.base}/account/deletion`);
+  }
+
+  pedirEliminacion(password: string): Observable<EliminacionApi> {
+    return this.http.post<EliminacionApi>(`${this.base}/account/deletion`, { password });
+  }
+
+  cancelarEliminacion(): Observable<void> {
+    return this.http.delete<void>(`${this.base}/account/deletion`);
+  }
+
+  codigoEliminacion(): Observable<void> {
+    return this.http.post<void>(`${this.base}/account/deletion/code`, {});
+  }
+
+  confirmarEliminacion(code: string, confirmationWord: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/account/deletion/confirm`, { code, confirmationWord });
+  }
+
+  miEdad(): Observable<EdadApi> {
+    return this.http.get<EdadApi>(`${this.base}/students/me/age`);
+  }
+
+  completarNacimiento(birthDate: string): Observable<EdadApi> {
+    return this.http.put<EdadApi>(`${this.base}/students/me/birth-date`, { birthDate });
+  }
+
+  estadoTerminos(): Observable<TerminosApi> {
+    return this.http.get<TerminosApi>(`${this.base}/legal/terms`);
+  }
+
+  aceptarTerminos(version: string): Observable<TerminosApi> {
+    return this.http.post<TerminosApi>(`${this.base}/legal/terms/accept`, { version });
   }
 
   momentos(): Observable<MomentoApi[]> {

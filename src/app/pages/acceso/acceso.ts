@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth.service';
 import { mensajeDeError } from '../../core/errores';
 import { formatearNombre, nombreValido } from '../../core/nombres';
 import { correoEsDeLaUniversidad } from '../../core/universidades';
+import { errorDeNacimiento } from '../../core/perfil-estado';
 import { CodigoVerificacion } from '../../ui/codigo-verificacion';
 import { SelectorUniversidad } from '../../ui/selector-universidad';
 import { Logo } from '../../ui/logo';
@@ -62,6 +63,11 @@ type Modo = 'login' | 'registro';
                     <div><label class="label" for="nombres">Nombres</label><input id="nombres" class="field" autocomplete="given-name" placeholder="Tus nombres" [value]="nombres()" (input)="escribirNombre($any($event.target), nombres)" /></div>
                     <div><label class="label" for="apellidos">Apellidos</label><input id="apellidos" class="field" autocomplete="family-name" placeholder="Tus apellidos" [value]="apellidos()" (input)="escribirNombre($any($event.target), apellidos)" /></div>
                   </div>
+                  <div>
+                    <label class="label" for="nacimiento-registro">Fecha de nacimiento</label>
+                    <input id="nacimiento-registro" type="date" class="field" autocomplete="bday" [value]="nacimiento()" (input)="nacimiento.set($any($event.target).value)" />
+                    <p class="text-xs text-muted mt-1 mb-0">Debes tener al menos 16 años. No se muestra a nadie y no podrás cambiarla después.</p>
+                  </div>
                 }
 
                 <div>
@@ -80,6 +86,13 @@ type Modo = 'login' | 'registro';
                   </div>
                   @if (modo() === 'registro') { <p class="text-xs text-muted mt-1 mb-0">Mínimo 8 caracteres.</p> }
                 </div>
+
+                @if (modo() === 'registro') {
+                  <label class="flex items-start gap-2.5 text-sm cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand)]" [checked]="aceptaTerminos()" (change)="aceptaTerminos.set($any($event.target).checked)" />
+                    <span>Acepto los <a routerLink="/terminos" target="_blank" class="font-bold text-brand">términos y condiciones</a> y la <a routerLink="/privacidad" target="_blank" class="font-bold text-brand">política de privacidad</a>.</span>
+                  </label>
+                }
 
                 @if (error()) { <p class="error-text m-0 flex items-start gap-1.5"><span class="icon !text-[18px]">error</span>{{ error() }}</p> }
                 @if (necesitaVerificar()) {
@@ -117,6 +130,8 @@ export class Acceso implements OnInit, OnDestroy {
   protected readonly error = signal('');
   protected readonly enviado = signal(false);
   protected readonly necesitaVerificar = signal(false);
+  protected readonly aceptaTerminos = signal(false);
+  protected readonly nacimiento = signal('');
 
   protected readonly dominio = computed(() => this.auth.universidades().find((u) => u.id === this.universidadId())?.emailDomain ?? null);
 
@@ -202,9 +217,12 @@ export class Acceso implements OnInit, OnDestroy {
     if (!this.nombres().trim() || !this.apellidos().trim()) return this.error.set('Escribe al menos un nombre y un apellido.');
     if (!nombreValido(this.nombres()) || !nombreValido(this.apellidos())) return this.error.set('Escribe tu nombre real: solo letras (y apóstrofo, como O’Brien) y cada palabra con mayúscula inicial, como «Ana Lucía Pérez».');
     if (!correoEsDeLaUniversidad(this.correo(), this.dominio())) return this.error.set(`Usa tu correo institucional, que termina en @${this.dominio()}.`);
+    const errorEdad = errorDeNacimiento(this.nacimiento());
+    if (errorEdad) return this.error.set(errorEdad);
     if (this.clave().length < 8) return this.error.set('La contraseña debe tener al menos 8 caracteres.');
+    if (!this.aceptaTerminos()) return this.error.set('Para crear tu cuenta debes aceptar los términos y la política de privacidad.');
     this.cargando.set(true);
-    this.api.registrar({ universityId: universidadId, email: this.correo().trim(), password: this.clave(), firstName: this.nombres().trim(), lastName: this.apellidos().trim() }).subscribe({
+    this.api.registrar({ universityId: universidadId, email: this.correo().trim(), password: this.clave(), firstName: this.nombres().trim(), lastName: this.apellidos().trim(), birthDate: this.nacimiento(), acceptedTerms: true }).subscribe({
       next: () => {
         this.cargando.set(false);
         this.enviado.set(true);
