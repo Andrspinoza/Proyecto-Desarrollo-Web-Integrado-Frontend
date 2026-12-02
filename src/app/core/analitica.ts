@@ -34,6 +34,8 @@ const REGLAS: Regla[] = [
   ['GET', /^\/moments\/\d+\/viewers$/, 'momento_visitas_vistas'],
   ['DELETE', /^\/moments\/\d+$/, 'momento_borrado'],
   ['POST', /^\/games\/\d+\/moves$/, 'juego_jugada'],
+  ['PUT', /^\/chat-extras\/reactions$/, 'chat_reaccion'],
+  ['POST', /^\/chat-extras\/media\/\d+\/open$/, 'chat_foto_abierta'],
   ['GET', /^\/confessions$/, 'confesiones_abiertas'],
   ['POST', /^\/confessions$/, 'confesion_publicada'],
   ['POST', /^\/confessions\/\d+\/replies$/, 'confesion_respuesta'],

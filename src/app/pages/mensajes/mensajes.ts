@@ -5,18 +5,22 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Avisos } from '../../core/avisos.service';
-import { ConexionApi, MensajeApi } from '../../core/api.models';
+import { ConexionApi, MedioChatApi, MensajeApi, ReaccionApi } from '../../core/api.models';
+import { aplicarReaccion, claveReaccion, unirMedios } from '../../core/chat-extras';
 import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
 import { TiempoReal } from '../../core/tiempo-real.service';
 import { Avatar } from '../../ui/avatar';
+import { ChatExtrasBarra } from '../../ui/chat-extras-barra';
+import { ChatMedio } from '../../ui/chat-medio';
 import { Juegos } from '../../ui/juegos';
+import { Reacciones } from '../../ui/reacciones';
 import { Funciones } from '../../core/funciones.service';
 
 @Component({
   selector: 'app-mensajes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, Avatar, Juegos],
+  imports: [RouterLink, DatePipe, Avatar, Juegos, ChatMedio, ChatExtrasBarra, Reacciones],
   template: `
     <div class="card overflow-hidden grid md:grid-cols-[300px_1fr] h-[calc(100dvh-9.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[420px]">
       <aside class="border-r border-line overflow-y-auto" [class.hidden]="seleccionado() !== null" [class.md:block]="true">
@@ -63,15 +67,23 @@ import { Funciones } from '../../core/funciones.service';
                 </div>
               </div>
             }
-            @for (m of mensajes(); track m.id) {
-              <div class="flex" [class.justify-end]="m.senderId === auth.yo()?.id">
-                <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-[15px] leading-snug break-words" [class.bg-brand]="m.senderId === auth.yo()?.id" [class.text-white]="m.senderId === auth.yo()?.id" [class.rounded-br-md]="m.senderId === auth.yo()?.id" [class.bg-surface]="m.senderId !== auth.yo()?.id" [class.border]="m.senderId !== auth.yo()?.id" [class.border-line]="m.senderId !== auth.yo()?.id" [class.rounded-bl-md]="m.senderId !== auth.yo()?.id">
-                  {{ m.content }}<span class="block text-[10px] mt-0.5 opacity-70 text-right">{{ m.sentAt | date: 'h:mm a' }}</span>
+            @for (item of linea(); track item.clave) {
+              @if (item.mensaje; as m) {
+                <div class="flex" [class.justify-end]="m.senderId === auth.yo()?.id">
+                  <div class="max-w-[82%]">
+                    <div class="px-3.5 py-2 rounded-2xl text-[15px] leading-snug break-words" [class.bg-brand]="m.senderId === auth.yo()?.id" [class.text-white]="m.senderId === auth.yo()?.id" [class.rounded-br-md]="m.senderId === auth.yo()?.id" [class.bg-surface]="m.senderId !== auth.yo()?.id" [class.border]="m.senderId !== auth.yo()?.id" [class.border-line]="m.senderId !== auth.yo()?.id" [class.rounded-bl-md]="m.senderId !== auth.yo()?.id">
+                      {{ m.content }}<span class="block text-[10px] mt-0.5 opacity-70 text-right">{{ m.sentAt | date: 'h:mm a' }}</span>
+                    </div>
+                    @if (funciones.activa('chat-extras')) { <app-reacciones objetivo="MESSAGE" [idObjetivo]="m.id" [lista]="reaccionesDe('MESSAGE', m.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" /> }
+                  </div>
                 </div>
-              </div>
+              } @else if (item.medio; as x) {
+                <app-chat-medio [medio]="x" [reacciones]="reaccionesDe('MEDIA', x.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" (actualizado)="medioActualizado($event)" />
+              }
             }
           </div>
 
+          @if (funciones.activa('chat-extras')) { <app-chat-extras-barra [otroId]="id" (enviado)="medioNuevo($event)" /> }
           <form class="flex gap-2 p-3 border-t border-line bg-surface" (submit)="enviar($event)">
             <input class="field flex-1" name="mensaje" maxlength="1000" autocomplete="off" placeholder="Escribe un mensaje…" aria-label="Mensaje" [value]="texto()" (input)="texto.set($any($event.target).value)" />
             <button type="submit" class="btn btn-primary !min-w-12 !px-3" [disabled]="enviando() || !texto().trim()" aria-label="Enviar"><span class="icon icon-fill">send</span></button>
@@ -103,6 +115,15 @@ export class Mensajes implements OnInit {
   protected readonly seleccionado = signal<number | null>(null);
   protected readonly mensajes = signal<MensajeApi[]>([]);
   protected readonly texto = signal('');
+  protected readonly medios = signal<MedioChatApi[]>([]);
+  protected readonly reacciones = signal<Record<string, ReaccionApi[]>>({});
+  protected readonly linea = computed(() => {
+    const items = [
+      ...this.mensajes().map((m) => ({ clave: 'm' + m.id, tiempo: m.sentAt, mensaje: m, medio: null as MedioChatApi | null })),
+      ...this.medios().map((x) => ({ clave: 'x' + x.id, tiempo: x.createdAt, mensaje: null as MensajeApi | null, medio: x })),
+    ];
+    return items.sort((a, b) => a.tiempo.localeCompare(b.tiempo));
+  });
   protected readonly sugerencias = ['¡Hola! ¿Qué tal tu día?', '¿Tomamos un café después de clases?', '¿Qué plan te gustaría hacer esta semana?'];
   protected readonly nombreSeleccionado = computed(() => (this.seleccionado() === null ? '' : this.personas.nombre(this.seleccionado() as number)));
 
@@ -133,15 +154,59 @@ export class Mensajes implements OnInit {
         this.avisos.error(mensajeDeError(e));
       },
     });
+    this.tiempoReal.chatExtras.pipe(takeUntilDestroyed(this.destruir)).subscribe((evento) => {
+      if (evento.type === 'MEDIA' && evento.media && (evento.media.senderId === this.seleccionado() || evento.media.recipientId === this.seleccionado())) {
+        this.medios.update((lista) => unirMedios(lista, evento.media as MedioChatApi));
+      }
+      if (evento.type === 'REACTION' && evento.reaction) this.reacciones.update((actual) => aplicarReaccion(actual, evento.reaction as ReaccionApi));
+    });
     this.tiempoReal.mensajes.pipe(takeUntilDestroyed(this.destruir)).subscribe((m) => {
       if (m.senderId === this.seleccionado()) this.mensajes.update((lista) => (lista.some((x) => x.id === m.id) ? lista : [...lista, m]));
+    });
+  }
+
+  protected reaccionesDe(objetivo: 'MESSAGE' | 'MEDIA', id: number): ReaccionApi[] {
+    return this.reacciones()[claveReaccion(objetivo, id)] ?? [];
+  }
+
+  protected reaccionCambiada(reaccion: ReaccionApi): void {
+    this.reacciones.update((actual) => aplicarReaccion(actual, reaccion));
+  }
+
+  protected medioNuevo(medio: MedioChatApi): void {
+    this.medios.update((lista) => unirMedios(lista, medio));
+  }
+
+  protected medioActualizado(medio: MedioChatApi): void {
+    this.medios.update((lista) => unirMedios(lista, medio));
+  }
+
+  private cargarExtras(id: number): void {
+    if (!this.funciones.activa('chat-extras')) return;
+    this.api.mediosDeChat(id).subscribe({
+      next: (lista) => {
+        this.medios.set(lista);
+        this.cargarReacciones('MEDIA', lista.map((x) => x.id));
+      },
+      error: () => this.medios.set([]),
+    });
+  }
+
+  private cargarReacciones(objetivo: 'MESSAGE' | 'MEDIA', ids: number[]): void {
+    if (ids.length === 0) return;
+    this.api.reacciones(objetivo, ids).subscribe({
+      next: (lista) => this.reacciones.update((actual) => lista.reduce((acc, r) => aplicarReaccion(acc, r), actual)),
+      error: () => undefined,
     });
   }
 
   protected elegir(id: number): void {
     this.seleccionado.set(id);
     this.mensajes.set([]);
-    this.api.conversacion(id).subscribe({ next: (lista) => this.mensajes.set(lista), error: (e: unknown) => this.avisos.error(mensajeDeError(e)) });
+    this.medios.set([]);
+    this.reacciones.set({});
+    this.cargarExtras(id);
+    this.api.conversacion(id).subscribe({ next: (lista) => { this.mensajes.set(lista); this.cargarReacciones('MESSAGE', lista.map((m) => m.id)); }, error: (e: unknown) => this.avisos.error(mensajeDeError(e)) });
   }
 
   protected volver(): void {
