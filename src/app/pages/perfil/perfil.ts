@@ -15,11 +15,13 @@ import { FotoSelector } from '../../ui/foto-selector';
 import { CamposAcademicos, CamposGustos, CamposPersonales, CamposSobreTi } from '../../ui/perfil-campos';
 import { UniBadge } from '../../ui/uni-badge';
 import { Visitantes } from '../../ui/visitantes';
+import { EliminarCuenta } from '../../ui/eliminar-cuenta';
+import { Funciones } from '../../core/funciones.service';
 
 @Component({
   selector: 'app-perfil',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Avatar, Historia, FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge, Visitantes],
+  imports: [Avatar, Historia, FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge, Visitantes, EliminarCuenta],
   template: `
     <div class="max-w-3xl mx-auto space-y-5">
       <section class="card overflow-hidden">
@@ -74,6 +76,8 @@ import { Visitantes } from '../../ui/visitantes';
           }
         </ul>
       </section>
+
+      @if (funciones.activa('account-deletion')) { <app-eliminar-cuenta /> }
     </div>
   `,
 })
@@ -83,6 +87,7 @@ export class Perfil implements OnInit {
   private readonly api = inject(Api);
   private readonly avisos = inject(Avisos);
   private readonly tiempoReal = inject(TiempoReal);
+  protected readonly funciones = inject(Funciones);
 
   protected readonly estado = new PerfilEstado();
   protected readonly foto = signal<Blob | null>(null);
