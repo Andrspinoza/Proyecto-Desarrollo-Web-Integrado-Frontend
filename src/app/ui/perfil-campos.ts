@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input } from '@angular/core';
+import { CuentaService } from '../core/cuenta.service';
 import { Genero, ItemCatalogo, Preferencia } from '../core/api.models';
 import { MAX_ITEMS, PerfilEstado, alternar } from '../core/perfil-estado';
 import { CARRERAS } from '../core/universidades';
@@ -22,6 +23,7 @@ import { Avatar } from './avatar';
       </div>
       <p class="text-xs text-muted mt-2 mb-0">Se usa para tu imagen por defecto cuando no tienes foto.</p>
     </fieldset>
+    @if (!menor()) {
     <fieldset class="border-0 p-0 m-0 mt-4">
       <legend class="label">¿A quién quieres conocer?</legend>
       <div class="grid grid-cols-3 gap-2">
@@ -34,16 +36,32 @@ import { Avatar } from './avatar';
       </div>
       <p class="text-xs text-muted mt-2 mb-0">En Descubrir te mostraremos primero a quien encaje con lo que buscas, pero también verás a los demás para hacer amigos o grupos de estudio.</p>
     </fieldset>
+    }
     <div class="mt-4">
       <label class="label" for="nacimiento">Fecha de nacimiento</label>
-      <input id="nacimiento" type="date" class="field" [value]="estado().nacimiento()" (input)="estado().nacimiento.set($any($event.target).value)" />
+      <input id="nacimiento" type="date" class="field" [disabled]="fija()" [value]="estado().nacimiento()" (input)="estado().nacimiento.set($any($event.target).value)" />
       @if (estado().nacimiento() && estado().errorNacimiento()) { <p class="error-text mt-1 mb-0">{{ estado().errorNacimiento() }}</p> }
-      @else if (estado().edad() !== null) { <p class="text-xs text-muted mt-1 mb-0">Tendrás {{ estado().edad() }} años en tu perfil. Tu fecha no se muestra a nadie.</p> }
+      @else if (estado().edad() !== null) { <p class="text-xs text-muted mt-1 mb-0">Tendrás {{ estado().edad() }} años en tu perfil. Tu fecha no se muestra a nadie{{ fija() ? ' y no se puede cambiar' : '' }}.</p> }
     </div>
   `,
 })
-export class CamposPersonales {
+export class CamposPersonales implements OnInit {
   readonly estado = input.required<PerfilEstado>();
+  private readonly cuenta = inject(CuentaService);
+  protected readonly fija = computed(() => !!this.cuenta.edad()?.birthDate);
+  protected readonly menor = computed(() => this.cuenta.edad()?.minor === true);
+
+  constructor() {
+    effect(() => {
+      const fecha = this.cuenta.edad()?.birthDate;
+      if (fecha) this.estado().nacimiento.set(fecha);
+      if (this.menor()) this.estado().interesadoEn.set('EVERYONE');
+    });
+  }
+
+  ngOnInit(): void {
+    if (this.cuenta.edad() === null) this.cuenta.cargarEdad();
+  }
   protected readonly generos: { valor: Genero; texto: string }[] = [
     { valor: 'MALE', texto: 'Hombre' },
     { valor: 'FEMALE', texto: 'Mujer' },
