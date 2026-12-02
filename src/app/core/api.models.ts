@@ -400,3 +400,15 @@ export interface ProfesorDetalleApi {
   reviewCount: number;
   reviews: ResenaApi[];
 }
+
+export interface EliminacionApi {
+  pending: boolean;
+  scheduledFor: string | null;
+}
+
+export interface TerminosApi {
+  currentVersion: string;
+  acceptedVersion: string | null;
+  acceptedAt: string | null;
+  mustAccept: boolean;
+}
