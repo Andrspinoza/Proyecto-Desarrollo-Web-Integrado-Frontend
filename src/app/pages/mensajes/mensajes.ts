@@ -59,7 +59,9 @@ import { Funciones } from '../../core/funciones.service';
           @if (funciones.activa('games')) { <app-juegos [otroId]="id" [nombre]="personas.de(id)?.firstName ?? 'tu conexión'" [foto]="personas.de(id)?.photoUrl ?? null" /> }
 
           <div #hilo class="flex-1 overflow-y-auto p-4 space-y-2 bg-canvas" aria-live="polite">
-            @if (mensajes().length === 0) {
+            @if (cargandoConversacion()) {
+              <p class="m-auto text-muted">Cargando…</p>
+            } @else if (mensajes().length === 0 && medios().length === 0) {
               <div class="text-center py-8">
                 <p class="font-bold m-0">Rompe el hielo con {{ personas.de(id)?.firstName }}</p>
                 <div class="flex flex-wrap gap-2 justify-center mt-3">
@@ -111,6 +113,7 @@ export class Mensajes implements OnInit {
 
   protected readonly cargando = signal(true);
   protected readonly enviando = signal(false);
+  protected readonly cargandoConversacion = signal(false);
   protected readonly contactos = signal<number[]>([]);
   protected readonly seleccionado = signal<number | null>(null);
   protected readonly mensajes = signal<MensajeApi[]>([]);
@@ -206,7 +209,20 @@ export class Mensajes implements OnInit {
     this.medios.set([]);
     this.reacciones.set({});
     this.cargarExtras(id);
-    this.api.conversacion(id).subscribe({ next: (lista) => { this.mensajes.set(lista); this.cargarReacciones('MESSAGE', lista.map((m) => m.id)); }, error: (e: unknown) => this.avisos.error(mensajeDeError(e)) });
+    this.cargandoConversacion.set(true);
+    this.personas.cargar([id]).subscribe();
+    this.api.conversacion(id).subscribe({
+      next: (lista) => {
+        if (this.seleccionado() !== id) return;
+        this.mensajes.set(lista);
+        this.cargandoConversacion.set(false);
+        this.cargarReacciones('MESSAGE', lista.map((m) => m.id));
+      },
+      error: (e: unknown) => {
+        this.cargandoConversacion.set(false);
+        this.avisos.error(mensajeDeError(e));
+      },
+    });
   }
 
   protected volver(): void {
