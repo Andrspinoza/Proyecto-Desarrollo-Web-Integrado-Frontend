@@ -10,6 +10,7 @@ import { PersonasService } from '../core/personas.service';
 import { Funciones } from '../core/funciones.service';
 import { CuentaService } from '../core/cuenta.service';
 import { fechaEliminacion } from '../ui/eliminar-cuenta';
+import { errorDeNacimiento } from '../core/perfil-estado';
 import { Momentos } from '../core/momentos';
 import { TiempoReal } from '../core/tiempo-real.service';
 import { Avatar } from '../ui/avatar';
@@ -159,6 +160,19 @@ interface Enlace {
       </div>
     </nav>
 
+    @if (!cuenta.terminos()?.mustAccept && cuenta.edad()?.missing) {
+      <div class="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-edad">
+        <div class="card p-6 sm:p-8 max-w-md w-full pop">
+          <span class="icon icon-fill text-brand !text-[40px]">cake</span>
+          <h2 id="titulo-edad" class="font-display text-2xl font-bold mt-2 mb-2">¿Cuándo naciste?</h2>
+          <p class="text-sm text-muted m-0 mb-4">Lo pedimos una sola vez para cuidar a los menores de edad. No se muestra a nadie y no podrás cambiarla después.</p>
+          <input type="date" class="field" autocomplete="bday" [value]="nacimiento()" (input)="nacimiento.set($any($event.target).value)" />
+          @if (errorEdad()) { <p class="error-text mt-2 mb-0">{{ errorEdad() }}</p> }
+          <button type="button" class="btn btn-primary w-full !min-h-12 mt-4" [disabled]="guardandoEdad()" (click)="guardarNacimiento()">{{ guardandoEdad() ? 'Un momento…' : 'Guardar' }}</button>
+        </div>
+      </div>
+    }
+
     @if (cuenta.terminos()?.mustAccept) {
       <div class="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-terminos">
         <div class="card p-6 sm:p-8 max-w-md w-full pop">
@@ -184,6 +198,9 @@ export class Shell implements OnInit {
   private readonly destruir = inject(DestroyRef);
   protected readonly cuenta = inject(CuentaService);
   protected readonly aceptando = signal(false);
+  protected readonly nacimiento = signal('');
+  protected readonly guardandoEdad = signal(false);
+  protected readonly errorEdad = signal('');
   protected readonly fechaEliminacion = computed(() => fechaEliminacion(this.cuenta.eliminacion()?.scheduledFor));
 
   protected readonly menuAbierto = signal(false);
@@ -311,6 +328,20 @@ export class Shell implements OnInit {
     this.cuenta.cancelarEliminacion().subscribe({
       next: () => this.avisos.ok('Cancelaste la eliminación. Tu cuenta sigue activa.'),
       error: () => this.avisos.error('No pudimos cancelar la eliminación. Intenta de nuevo.'),
+    });
+  }
+
+  protected guardarNacimiento(): void {
+    const error = errorDeNacimiento(this.nacimiento());
+    if (error) return this.errorEdad.set(error);
+    this.guardandoEdad.set(true);
+    this.errorEdad.set('');
+    this.cuenta.completarNacimiento(this.nacimiento()).subscribe({
+      next: () => this.guardandoEdad.set(false),
+      error: () => {
+        this.guardandoEdad.set(false);
+        this.errorEdad.set('No pudimos guardar tu fecha. Intenta de nuevo.');
+      },
     });
   }
 
