@@ -10,6 +10,7 @@ export class TiempoReal {
   readonly matches = new Subject<AvisoMatch>();
   readonly mensajesComunidad = new Subject<MensajeComunidadApi>();
   readonly juegos = new Subject<JuegoApi>();
+  readonly avisos = new Subject<{ kind: string; unread: number }>();
   readonly chatExtras = new Subject<EventoChatExtraApi>();
   readonly conectado = signal(false);
 
@@ -27,6 +28,7 @@ export class TiempoReal {
         cliente.subscribe('/user/queue/messages', (marco) => this.mensajes.next(JSON.parse(marco.body) as MensajeApi));
         cliente.subscribe('/user/queue/matches', (marco) => this.matches.next(JSON.parse(marco.body) as AvisoMatch));
         cliente.subscribe('/user/queue/chat-extras', (marco) => this.chatExtras.next(JSON.parse(marco.body) as EventoChatExtraApi));
+        cliente.subscribe('/user/queue/notifications', (marco) => this.avisos.next(JSON.parse(marco.body) as { kind: string; unread: number }));
         cliente.subscribe('/user/queue/games', (marco) => this.juegos.next(JSON.parse(marco.body) as JuegoApi));
         cliente.subscribe('/user/queue/communities', (marco) => this.mensajesComunidad.next(JSON.parse(marco.body) as MensajeComunidadApi));
       },

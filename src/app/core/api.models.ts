@@ -419,3 +419,23 @@ export interface TerminosApi {
   acceptedAt: string | null;
   mustAccept: boolean;
 }
+
+export type TipoAviso = 'CONNECTION_REQUEST' | 'MATCH' | 'MESSAGE' | 'MEETUP_INVITATION' | 'MEETUP_REQUEST' | 'CONFESSION_REPLY' | 'GAME_TURN' | 'PROFILE_VIEW';
+
+export interface AvisoApi {
+  id: number;
+  kind: TipoAviso;
+  actorId: number | null;
+  actorName: string | null;
+  actorPhotoKey: string | null;
+  blurred: boolean;
+  referenceId: number | null;
+  count: number;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface BandejaApi {
+  unread: number;
+  items: AvisoApi[];
+}

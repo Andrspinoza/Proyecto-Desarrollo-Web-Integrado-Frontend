@@ -73,9 +73,9 @@ interface Enlace {
           </button>
           <app-tema-toggle />
           <a routerLink="/premium" routerLinkActive="!text-brand" class="hidden lg:flex items-center gap-1 px-3 h-10 rounded-full text-sm font-bold text-brand bg-brand-soft no-underline"><span class="icon icon-fill !text-[20px]">workspace_premium</span>Premium</a>
-          <a routerLink="/conexiones" class="relative btn btn-ghost !min-h-10 !w-10 !px-0 lg:!hidden" aria-label="Solicitudes de conexión">
+          <a routerLink="/notificaciones" class="relative btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Notificaciones" title="Notificaciones">
             <span class="icon">notifications</span>
-            @if (pendientes() + sinLeer() > 0) { <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() + sinLeer() }}</span> }
+            @if (avisosSinLeer() > 0) { <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ avisosSinLeer() }}</span> }
           </a>
           <a routerLink="/perfil" class="hidden lg:flex items-center gap-2 no-underline rounded-full pl-1 pr-3 h-11 hover:bg-subtle" aria-label="Mi perfil">
             <app-avatar [foto]="auth.yo()?.photoUrl ?? null" [genero]="auth.yo()?.profile?.gender ?? null" [nombre]="auth.nombre()" [tam]="36" />
@@ -211,6 +211,7 @@ export class Shell implements OnInit {
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   protected readonly pendientes = signal(0);
   protected readonly sinLeer = signal(0);
+  protected readonly avisosSinLeer = signal(0);
   protected readonly enMensajes = signal(false);
 
   protected readonly enlaces: Enlace[] = [
@@ -234,6 +235,8 @@ export class Shell implements OnInit {
     this.auth.cargarUniversidades().subscribe();
     this.funciones.cargar().subscribe({ next: () => this.momentos.cargar(), error: () => undefined });
     this.cuenta.cargar();
+    this.api.avisos().subscribe({ next: (b) => this.avisosSinLeer.set(b.unread), error: () => undefined });
+    this.tiempoReal.avisos.pipe(takeUntilDestroyed(this.destruir)).subscribe((a) => this.avisosSinLeer.set(a.unread));
     const token = this.auth.token();
     if (token !== null) this.tiempoReal.conectar(token);
     this.actualizarPendientes();
@@ -259,6 +262,7 @@ export class Shell implements OnInit {
 
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destruir)).subscribe((e) => {
       this.funciones.refrescar();
+      if ((e as NavigationEnd).urlAfterRedirects.startsWith('/notificaciones')) this.avisosSinLeer.set(0);
       this.menuAbierto.set(false);
       const enMensajes = (e as NavigationEnd).urlAfterRedirects.startsWith('/mensajes');
       this.enMensajes.set(enMensajes);
