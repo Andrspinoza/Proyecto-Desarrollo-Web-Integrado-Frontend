@@ -31,7 +31,7 @@ type Modo = 'login' | 'registro';
             <li class="flex gap-3"><span class="icon icon-fill text-brand">event_available</span> Planes para dos y juntadas grupales.</li>
           </ul>
         </div>
-        <p class="text-xs text-muted m-0">Proyecto académico, no afiliado a ninguna universidad.</p>
+        <p class="text-xs text-muted m-0">Solo para estudiantes universitarios con correo institucional.</p>
       </aside>
 
       <main class="flex flex-col justify-center px-4 py-8 sm:px-10">

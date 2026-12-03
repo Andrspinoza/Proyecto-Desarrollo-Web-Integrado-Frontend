@@ -34,11 +34,6 @@ export class Avisos {
 
   celebrar(datos: Celebracion): void {
     this.celebracion.set(datos);
-    try {
-      if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance('Yeehaw'));
-    } catch {
-      return;
-    }
   }
 
   cerrarCelebracion(): void {
