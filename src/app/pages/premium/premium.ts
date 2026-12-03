@@ -13,7 +13,7 @@ export function limite(n: number, unidad: string): string {
 }
 
 export const AYUDA_PLANES: Record<PlanId, string> = {
-  FREE: "Para empezar: 5 solicitudes cada 48 h a tu universidad y 2 a otras.",
+  FREE: "Para empezar. Las solicitudes se renuevan cada 48 h: 5 a estudiantes de tu universidad y 2 a otras universidades.",
   CAMPUS: "Sin límite de solicitudes y ves quién vio tu perfil. Puedes pagar 30 días o suscribirte cada mes.",
   CAMPUS_PRO: "Todo lo de Campus y más beneficios que iremos sumando.",
 };
@@ -24,7 +24,7 @@ export function beneficiosDe(plan: PlanApi): string[] {
   if (plan.plan === 'FREE') {
     return [
       'Ves cuántas personas vieron tu perfil, sin saber quiénes',
-      `${plan.dailyConnectionRequests} solicitudes de conexión al día`,
+      'Cada 48 h: 5 solicitudes en tu universidad y 2 a otras',
       `Únete a ${plan.dailyMeetupRequests} planes al día`,
       `Organiza ${plan.activeOrganizedMeetups} plan a la vez`,
     ];

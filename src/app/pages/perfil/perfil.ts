@@ -31,7 +31,7 @@ import { Funciones } from '../../core/funciones.service';
             <div class="min-w-0">
               <h1 class="font-display font-extrabold text-2xl sm:text-3xl m-0 truncate">{{ auth.yo()?.firstName }} {{ auth.yo()?.lastName }}</h1>
               <p class="text-muted text-sm mt-1 mb-0 truncate">{{ auth.yo()?.email }}</p>
-              @if (historia.activos()) { <button type="button" class="btn btn-ghost !min-h-8 !px-2 mt-2 text-sm" title="Un momento es una foto o un texto que dura 24 horas y aparece como aro en tu foto" (click)="historia.componer()"><span class="icon !text-[18px]">history_toggle_off</span> Subir un momento</button> }
+              @if (historia.activos()) { <button type="button" class="btn btn-ghost !min-h-8 !px-2 mt-2 text-sm" title="Una historia es una foto o un texto que dura 24 horas y aparece como aro en tu foto" (click)="historia.componer()"><span class="icon !text-[18px]">history_toggle_off</span> Subir una historia</button> }
             </div>
           </div>
           <div class="flex items-center gap-2 mt-4 text-sm font-bold">
