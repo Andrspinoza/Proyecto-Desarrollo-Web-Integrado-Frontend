@@ -13,6 +13,7 @@ import { fechaEliminacion } from '../ui/eliminar-cuenta';
 import { errorDeNacimiento } from '../core/perfil-estado';
 import { Momentos } from '../core/momentos';
 import { TiempoReal } from '../core/tiempo-real.service';
+import { PresenciaService } from '../core/presencia.service';
 import { Avatar } from '../ui/avatar';
 import { UniBadge } from '../ui/uni-badge';
 import { TemaToggle } from '../ui/tema-toggle';
@@ -211,6 +212,7 @@ export class Shell implements OnInit {
   private readonly avisos = inject(Avisos);
   protected readonly personas = inject(PersonasService);
   private readonly tiempoReal = inject(TiempoReal);
+  private readonly presencia = inject(PresenciaService);
   protected readonly funciones = inject(Funciones);
   private readonly momentos = inject(Momentos);
   private readonly destruir = inject(DestroyRef);
@@ -252,6 +254,8 @@ export class Shell implements OnInit {
   protected readonly menuMovil = computed<Enlace[]>(() => [...this.enlaces, ...(this.funciones.activa('marketplace') ? [{ ruta: '/mercado', texto: 'Mercado', icono: 'storefront' }] : []), ...(this.funciones.activa('confessions') ? [{ ruta: '/confesiones', texto: 'Confesiones', icono: 'forum' }] : []), ...(this.funciones.activa('academics') ? [{ ruta: '/academico', texto: 'Académico', icono: 'school' }] : []), { ruta: '/premium', texto: 'Premium', icono: 'workspace_premium' }, { ruta: '/perfil', texto: 'Mi perfil', icono: 'person' }]);
 
   ngOnInit(): void {
+    this.presencia.iniciar();
+    this.destruir.onDestroy(() => this.presencia.detener());
     this.auth.cargarUniversidades().subscribe();
     this.funciones.cargar().subscribe({ next: () => this.momentos.cargar(), error: () => undefined });
     this.cuenta.cargar();
