@@ -223,3 +223,12 @@
     animation: none;
   }
 }
+
+:root {
+  --mat-tooltip-container-color: #1f2937;
+  --mat-tooltip-supporting-text-color: #ffffff;
+  --mat-tooltip-container-shape: 8px;
+  --mat-tooltip-supporting-text-size: 13px;
+  --mat-tooltip-supporting-text-line-height: 18px;
+  --mat-tooltip-supporting-text-font: inherit;
+}
