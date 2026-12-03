@@ -8,6 +8,14 @@ export interface MetaUniversidad {
 }
 
 const META: Record<string, MetaUniversidad> = {
+  'uni.pe': {
+    sigla: 'UNI',
+    nombre: 'Universidad Nacional de Ingeniería',
+    fondo: '#8b1c23',
+    texto: '#ffffff',
+    logo: null,
+    sedes: ['Rímac'],
+  },
   'utp.edu.pe': {
     sigla: 'UTP',
     nombre: 'Universidad Tecnológica del Perú',
