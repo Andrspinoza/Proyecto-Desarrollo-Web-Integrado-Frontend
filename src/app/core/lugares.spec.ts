@@ -1,0 +1,26 @@
+import { campusDe, espaciosDe, lugarDelPlan } from './lugares';
+
+describe('lugares del plan', () => {
+  it('ofrece las torres de la sede y los espacios que hay en todas', () => {
+    const utp = campusDe('UTP.edu.pe');
+    expect(utp?.sigla).toBe('UTP');
+    const centro = utp!.sedes.find((s) => s.nombre === 'Lima Centro')!;
+    expect(espaciosDe(centro)).toEqual(['Torre Arequipa', 'Casona', 'Torre Petit Thouars', 'Torre Pacífico', 'Cafetería', 'Biblioteca']);
+    expect(campusDe('otra.edu.pe')).toBeNull();
+  });
+
+  it('en el campus arma la dirección con la sede y pide distrito si la sede no lo tiene', () => {
+    const centro = campusDe('utp.edu.pe')!.sedes[0];
+    expect(lugarDelPlan({ enCampus: true, sigla: 'UTP', sede: centro, espacio: 'Casona', distrito: '', direccion: '' }))
+      .toEqual({ name: 'Casona', address: 'UTP · Sede Lima Centro', district: 'Lima' });
+    const norte = campusDe('utp.edu.pe')!.sedes[1];
+    expect(lugarDelPlan({ enCampus: true, sigla: 'UTP', sede: norte, espacio: 'Biblioteca', distrito: '', direccion: '' })).toBeNull();
+    expect(lugarDelPlan({ enCampus: true, sigla: 'UTP', sede: norte, espacio: 'Biblioteca', distrito: 'Los Olivos', direccion: '' })?.district).toBe('Los Olivos');
+  });
+
+  it('fuera del campus la dirección es opcional', () => {
+    expect(lugarDelPlan({ enCampus: false, sigla: '', sede: null, espacio: 'Starbucks Larcomar', distrito: 'Miraflores', direccion: '' }))
+      .toEqual({ name: 'Starbucks Larcomar', address: 'Starbucks Larcomar', district: 'Miraflores' });
+    expect(lugarDelPlan({ enCampus: false, sigla: '', sede: null, espacio: '', distrito: 'Miraflores', direccion: '' })).toBeNull();
+  });
+});
