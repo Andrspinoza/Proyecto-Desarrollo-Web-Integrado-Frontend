@@ -9,6 +9,8 @@ import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
 import { Avatar } from '../../ui/avatar';
 import { Modal } from '../../ui/modal';
+import { MatTooltip } from '@angular/material/tooltip';
+import { AYUDA_TIPO, Sede, campusDe, espaciosDe, lugarDelPlan } from '../../core/lugares';
 
 export function ahoraLocal(): string {
   const d = new Date(Date.now() + 3600_000);
@@ -24,7 +26,7 @@ export function fechaFutura(valor: string, ahora = Date.now()): boolean {
 @Component({
   selector: 'app-planes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, Modal, Avatar],
+  imports: [DatePipe, Modal, Avatar, MatTooltip],
   template: `
     <div class="max-w-4xl mx-auto">
       <div class="flex items-start justify-between gap-3 mb-5">
@@ -137,16 +139,45 @@ export function fechaFutura(valor: string, ahora = Date.now()): boolean {
             <button type="button" class="btn !min-h-11" [class.btn-primary]="f().capacity !== 2" [class.btn-ghost]="f().capacity === 2" (click)="preset('grupal')"><span class="icon">groups</span> Grupal</button>
           </div>
           <div><label class="label" for="titulo">Título</label><input id="titulo" class="field" maxlength="100" placeholder="Ej. Café después de clases" [value]="f().title" (input)="set('title', $any($event.target).value)" /></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="label" for="tipo">Tipo</label><select id="tipo" class="field" [value]="f().type" (change)="set('type', $any($event.target).value)"><option value="SOCIAL">Social</option><option value="ACADEMIC">Académico</option></select></div>
-            <div><label class="label" for="cupo">Cupos</label><input id="cupo" type="number" min="2" max="100" class="field" [value]="f().capacity" (input)="set('capacity', +$any($event.target).value)" /></div>
+          <div class="grid grid-cols-[1fr_auto] gap-3 items-end">
+            <div>
+              <span class="label flex items-center gap-1">Tipo <span class="icon !text-[16px] text-muted cursor-help" tabindex="0" matTooltip="Social: para conocerse o pasarla bien. Académico: para estudiar juntos." aria-label="Qué significa cada tipo">info</span></span>
+              <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo de plan">
+                <button type="button" role="radio" class="chip cursor-pointer justify-center !min-h-11" [class.chip-on]="f().type === 'SOCIAL'" [attr.aria-checked]="f().type === 'SOCIAL'" [matTooltip]="ayudaTipo.SOCIAL" (click)="set('type', 'SOCIAL')"><span class="icon !text-[18px]">celebration</span> Social</button>
+                <button type="button" role="radio" class="chip cursor-pointer justify-center !min-h-11" [class.chip-on]="f().type === 'ACADEMIC'" [attr.aria-checked]="f().type === 'ACADEMIC'" [matTooltip]="ayudaTipo.ACADEMIC" (click)="set('type', 'ACADEMIC')"><span class="icon !text-[18px]">menu_book</span> Académico</button>
+              </div>
+            </div>
+            <div class="w-24"><label class="label" for="cupo">Cupos</label><input id="cupo" type="number" min="2" max="100" class="field" matTooltip="Cuántas personas en total, contándote a ti" [value]="f().capacity" (input)="set('capacity', +$any($event.target).value)" /></div>
           </div>
           <div><label class="label" for="fecha">Fecha y hora</label><input id="fecha" type="datetime-local" class="field" [min]="minimo" [value]="f().fecha" (input)="set('fecha', $any($event.target).value)" /></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="label" for="lugar">Lugar</label><input id="lugar" class="field" placeholder="Ej. Cafetería central" [value]="f().lugar" (input)="set('lugar', $any($event.target).value)" /></div>
-            <div><label class="label" for="distrito">Distrito</label><input id="distrito" class="field" placeholder="Ej. Lima" [value]="f().distrito" (input)="set('distrito', $any($event.target).value)" /></div>
+          <div>
+            <span class="label">¿Dónde?</span>
+            @if (campus(); as c) {
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <button type="button" class="chip cursor-pointer justify-center !min-h-10" [class.chip-on]="enCampus()" [matTooltip]="'En una sede de la ' + c.sigla" (click)="enCampus.set(true)"><span class="icon !text-[18px]">school</span> En la {{ c.sigla }}</button>
+                <button type="button" class="chip cursor-pointer justify-center !min-h-10" [class.chip-on]="!enCampus()" matTooltip="Un café, un parque o cualquier otro lugar" (click)="enCampus.set(false)"><span class="icon !text-[18px]">place</span> Otro lugar</button>
+              </div>
+            }
+            @if (campus() && enCampus()) {
+              <select class="field mb-3" aria-label="Sede" [value]="sede()?.nombre ?? ''" (change)="elegirSede($any($event.target).value)">
+                <option value="">Elige la sede</option>
+                @for (s of campus()!.sedes; track s.nombre) { <option [value]="s.nombre">Sede {{ s.nombre }}</option> }
+              </select>
+              @if (sede(); as s) {
+                <div class="flex flex-wrap gap-2 mb-3">
+                  @for (e of espacios(); track e) { <button type="button" class="chip cursor-pointer" [class.chip-on]="f().lugar === e" (click)="set('lugar', e)">{{ e }}</button> }
+                </div>
+                <input class="field" maxlength="100" placeholder="O escribe otro: Aula A-501, patio, losa…" aria-label="Lugar dentro de la sede" [value]="f().lugar" (input)="set('lugar', $any($event.target).value)" />
+                @if (!s.distrito) { <input class="field mt-3" maxlength="60" placeholder="Distrito de la sede" aria-label="Distrito" [value]="f().distrito" (input)="set('distrito', $any($event.target).value)" /> }
+              }
+            } @else {
+              <div class="grid grid-cols-2 gap-3">
+                <input class="field" maxlength="100" placeholder="Lugar: Ej. Starbucks Larcomar" aria-label="Lugar" [value]="f().lugar" (input)="set('lugar', $any($event.target).value)" />
+                <input class="field" maxlength="60" placeholder="Distrito: Ej. Miraflores" aria-label="Distrito" [value]="f().distrito" (input)="set('distrito', $any($event.target).value)" />
+              </div>
+              <input class="field mt-3" maxlength="150" placeholder="Dirección (opcional)" aria-label="Dirección" [value]="f().direccion" (input)="set('direccion', $any($event.target).value)" />
+            }
           </div>
-          <div><label class="label" for="direccion">Dirección</label><input id="direccion" class="field" placeholder="Calle y número" [value]="f().direccion" (input)="set('direccion', $any($event.target).value)" /></div>
           <div><label class="label" for="desc">Descripción (opcional)</label><textarea id="desc" class="field" maxlength="500" [value]="f().description" (input)="set('description', $any($event.target).value)"></textarea></div>
           <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" [checked]="f().visibility === 'PRIVATE'" (change)="set('visibility', $any($event.target).checked ? 'PRIVATE' : 'PUBLIC')" /> Privado: solo por invitación</label>
           @if (errorCrear()) { <p class="error-text m-0">{{ errorCrear() }}</p> }
@@ -178,6 +209,12 @@ export class Planes implements OnInit {
     title: '', type: 'SOCIAL' as TipoMeetup, capacity: 2, fecha: '', lugar: '', distrito: '', direccion: '',
     description: '', visibility: 'PRIVATE' as Visibilidad,
   });
+
+  protected readonly ayudaTipo = AYUDA_TIPO;
+  protected readonly campus = computed(() => campusDe(this.auth.universidad()?.emailDomain));
+  protected readonly enCampus = signal(true);
+  protected readonly sede = signal<Sede | null>(null);
+  protected readonly espacios = computed(() => espaciosDe(this.sede()));
 
   protected readonly visibles = computed(() => (this.pestana() === 'mios' ? this.mios() : this.todos()));
   protected readonly invitables = computed(() => {
@@ -242,7 +279,14 @@ export class Planes implements OnInit {
   protected abrirCrear(): void {
     this.errorCrear.set('');
     this.f.set({ title: '', type: 'SOCIAL', capacity: 2, fecha: '', lugar: '', distrito: '', direccion: '', description: '', visibility: 'PRIVATE' });
+    this.enCampus.set(this.campus() !== null);
+    this.sede.set(null);
     this.creando.set(true);
+  }
+
+  protected elegirSede(nombre: string): void {
+    this.sede.set(this.campus()?.sedes.find((s) => s.nombre === nombre) ?? null);
+    this.set('lugar', '');
   }
 
   protected preset(tipo: 'dos' | 'grupal'): void {
@@ -258,14 +302,15 @@ export class Planes implements OnInit {
     const x = this.f();
     if (x.title.trim().length < 3) return this.errorCrear.set('Ponle un título al plan.');
     if (!fechaFutura(x.fecha)) return this.errorCrear.set('Elige una fecha y hora futuras.');
-    if (!x.lugar.trim() || !x.direccion.trim() || !x.distrito.trim()) return this.errorCrear.set('Indica lugar, dirección y distrito.');
+    const lugar = lugarDelPlan({ enCampus: this.campus() !== null && this.enCampus(), sigla: this.campus()?.sigla ?? '', sede: this.sede(), espacio: x.lugar, distrito: x.distrito, direccion: x.direccion });
+    if (lugar === null) return this.errorCrear.set(this.campus() !== null && this.enCampus() ? 'Elige la sede y el lugar.' : 'Indica el lugar y el distrito.');
     if (x.capacity < 2) return this.errorCrear.set('Un plan necesita al menos 2 cupos (contándote a ti).');
     this.errorCrear.set('');
     this.ocupado.set(true);
     this.api.crearMeetup({
       title: x.title.trim(), description: x.description.trim(), type: x.type, visibility: x.visibility,
       scheduledAt: new Date(x.fecha).toISOString(), capacity: x.capacity,
-      place: { name: x.lugar.trim(), address: x.direccion.trim(), district: x.distrito.trim() },
+      place: lugar,
     }).subscribe({
       next: () => {
         this.ocupado.set(false);
