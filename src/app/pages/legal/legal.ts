@@ -176,7 +176,7 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           <ul>
             <li><strong>Tu sesión:</strong> un token (JWT) que vence en una hora, guardado en el almacenamiento de la pestaña; se borra al cerrar sesión o al cerrar el navegador.</li>
             <li><strong>Tus preferencias:</strong> el tema claro u oscuro, tus búsquedas recientes y tu elección sobre la medición de uso, en el almacenamiento local del navegador.</li>
-            <li><strong>Medición de uso:</strong> si la aceptas, PostHog guarda un identificador en el almacenamiento local y en cookies para contar visitas y funciones usadas, sin tu nombre ni tu correo, sin autocaptura y sin grabar tu pantalla. Si la rechazas, no se carga. Puedes cambiar tu elección en «Medición de uso», al pie de la página.</li>
+            <li><strong>Medición de uso:</strong> si la aceptas, PostHog guarda un identificador en el almacenamiento local y en cookies para contar visitas y funciones usadas, sin tu nombre ni tu correo. Si la rechazas, no se carga. Puedes cambiar tu elección en «Medición de uso», al pie de la página.</li>
           </ul>
 
           <h2>8. Cuánto tiempo los guardamos</h2>
