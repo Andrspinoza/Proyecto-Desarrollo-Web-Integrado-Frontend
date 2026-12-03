@@ -326,6 +326,7 @@ export interface PublicacionMercadoApi {
   mine: boolean;
   createdAt: string;
   tags: string[];
+  photoUrls?: string[];
 }
 
 export interface PresenciaApi {
