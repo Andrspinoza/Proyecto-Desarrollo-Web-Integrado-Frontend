@@ -1,5 +1,5 @@
 import { JuegoApi } from './api.models';
-import { destinosDesde, filasCuatro, indicesDeTablero, nombreCasilla, piezasAjedrez, puntajesCima, textoCima, textoEstado } from './juegos';
+import { avisoDeJuego, destinosDesde, filasCuatro, formatoCuenta, historial, indicesDeTablero, nombreCasilla, pendientesDeMi, piezasAjedrez, puntajesCima, segundosRestantes, textoCima, textoEstado } from './juegos';
 
 function juego(parcial: Partial<JuegoApi>): JuegoApi {
   return {
@@ -63,5 +63,34 @@ describe('juegos', () => {
     expect(mensaje).toContain('Ana te hizo llegar hasta la cima con 1200 puntos');
     expect(textoCima(juego({ state: '1200:-', turnPlayerId: 2 }), 1, 'Ana')).toContain('Llegaste a 1200');
     expect(textoCima(juego({ state: '800:1300', status: 'FINISHED' }), 1, 'Ana')).toBe('Tú 800 puntos, Ana 1300 puntos.');
+  });
+});
+
+describe('juegos en el chat', () => {
+  const base = { id: 1, type: 'TIC_TAC_TOE' as const, playerOneId: 1, playerTwoId: 2, state: '.........', winnerId: null, legalMoves: [] };
+
+  it('cuenta los segundos que quedan del turno y los muestra como m:ss', () => {
+    const ahora = Date.parse('2026-12-03T10:00:00Z');
+    expect(segundosRestantes('2026-12-03T10:02:05Z', ahora)).toBe(125);
+    expect(segundosRestantes('2026-12-03T09:59:00Z', ahora)).toBe(0);
+    expect(segundosRestantes(null, ahora)).toBeNull();
+    expect(formatoCuenta(125)).toBe('2:05');
+  });
+
+  it('ordena el historial del más reciente al más antiguo y filtra por juego', () => {
+    const lista = [
+      { ...base, id: 1, status: 'FINISHED' as const, turnPlayerId: null, updatedAt: '2026-12-01T10:00:00Z' },
+      { ...base, id: 2, type: 'CHESS' as const, status: 'ACTIVE' as const, turnPlayerId: 1, updatedAt: '2026-12-02T10:00:00Z' },
+    ];
+    expect(historial(lista, null).map((j) => j.id)).toEqual([2, 1]);
+    expect(historial(lista, 'CHESS').map((j) => j.id)).toEqual([2]);
+    expect(pendientesDeMi(lista, 1)).toBe(1);
+    expect(pendientesDeMi(lista, 2)).toBe(0);
+  });
+
+  it('arma el aviso que se muestra dentro del chat', () => {
+    expect(avisoDeJuego({ ...base, status: 'ACTIVE', turnPlayerId: 1, updatedAt: '' }, 1, 'Ana')).toBe('Michi: te toca');
+    expect(avisoDeJuego({ ...base, status: 'ACTIVE', turnPlayerId: 2, updatedAt: '' }, 1, 'Ana')).toBe('Michi: esperando a Ana');
+    expect(avisoDeJuego({ ...base, status: 'FINISHED', turnPlayerId: null, winnerId: 2, updatedAt: '' }, 1, 'Ana')).toBe('Michi: ganó Ana');
   });
 });

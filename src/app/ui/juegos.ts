@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { JuegoApi, TipoJuego } from '../core/api.models';
 import { Api } from '../core/api.service';
@@ -7,8 +8,8 @@ import { AuthService } from '../core/auth.service';
 import { Avisos } from '../core/avisos.service';
 import { mensajeDeError } from '../core/errores';
 import {
-  ICONOS_JUEGO, NOMBRES_JUEGO, SIMBOLOS_PIEZA, TIPOS_JUEGO, celdasMichi, destinosDesde, filasCuatro, indicesDeTablero,
-  nombreCasilla, piezasAjedrez, textoCima, textoEstado,
+  ICONOS_JUEGO, NOMBRES_JUEGO, SIMBOLOS_PIEZA, TIPOS_JUEGO, celdasMichi, destinosDesde, filasCuatro, formatoCuenta, historial,
+  indicesDeTablero, nombreCasilla, pendientesDeMi, piezasAjedrez, segundosRestantes, textoCima, textoEstado,
 } from '../core/juegos';
 import { TiempoReal } from '../core/tiempo-real.service';
 import { Modal } from './modal';
@@ -17,38 +18,48 @@ import { SaltoCima } from './salto-cima';
 @Component({
   selector: 'app-juegos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Modal, SaltoCima],
+  imports: [Modal, SaltoCima, DatePipe],
   template: `
-    <div class="px-3 py-2 border-b border-line bg-surface flex items-center gap-2 overflow-x-auto">
-      <span class="icon text-brand">sports_esports</span>
-      @for (j of recientes(); track j.id) {
-        <button type="button" class="chip cursor-pointer whitespace-nowrap" [class.chip-on]="j.status === 'ACTIVE' && j.turnPlayerId === yo()" (click)="abrir(j)">
-          {{ nombreDe(j.type) }} · {{ resumen(j) }}
-        </button>
-      }
-      <button type="button" class="chip chip-on cursor-pointer whitespace-nowrap" (click)="eligiendo.set(true)"><span class="icon !text-[18px]">add</span> Jugar</button>
-    </div>
+    <button type="button" class="btn btn-ghost !min-h-10 relative" aria-label="Juegos" title="Jugar o ver el historial de partidas" (click)="panel.set(true)">
+      <span class="icon !text-[20px]">sports_esports</span><span class="hidden sm:inline">Juegos</span>
+      @if (pendientes() > 0) { <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() }}</span> }
+    </button>
 
-    @if (eligiendo()) {
-      <app-modal [titulo]="'Jugar con ' + nombre()" (cerrar)="eligiendo.set(false)">
-        <ul class="list-none p-0 m-0 grid gap-2">
+    @if (panel()) {
+      <app-modal [titulo]="'Juegos con ' + nombre()" (cerrar)="panel.set(false)">
+        <p class="m-0 mb-2 font-bold">Nueva partida</p>
+        <div class="grid grid-cols-2 gap-2 mb-4">
           @for (t of tipos; track t) {
+            <button type="button" class="flex items-center gap-2 p-3 rounded-xl border border-line bg-surface text-left cursor-pointer hover:bg-subtle" [disabled]="ocupado()" (click)="iniciar(t)" [title]="'Invitar a ' + nombre() + ' a ' + nombreDe(t)">
+              <span class="icon text-brand">{{ icono(t) }}</span><span class="font-bold text-sm">{{ nombreDe(t) }}</span>
+            </button>
+          }
+        </div>
+        <p class="m-0 mb-2 font-bold">Historial</p>
+        <div class="flex flex-wrap gap-1 mb-2">
+          <button type="button" class="chip cursor-pointer !min-h-8" [class.chip-on]="filtro() === null" (click)="filtro.set(null)">Todos</button>
+          @for (t of tipos; track t) { <button type="button" class="chip cursor-pointer !min-h-8" [class.chip-on]="filtro() === t" (click)="filtro.set(t)">{{ nombreDe(t) }}</button> }
+        </div>
+        @if (historialFiltrado().length === 0) { <p class="text-sm text-muted m-0">Aún no hay partidas.</p> }
+        <ul class="list-none p-0 m-0 divide-y divide-line max-h-64 overflow-y-auto">
+          @for (j of historialFiltrado(); track j.id) {
             <li>
-              <button type="button" class="w-full flex items-center gap-3 p-3 rounded-xl border border-line bg-surface text-left cursor-pointer hover:bg-subtle" [disabled]="ocupado()" (click)="iniciar(t)">
-                <span class="icon text-brand">{{ icono(t) }}</span>
-                <span class="font-bold">{{ nombreDe(t) }}</span>
+              <button type="button" class="w-full flex items-center gap-2 py-2 bg-transparent border-0 text-left cursor-pointer" (click)="abrir(j)">
+                <span class="icon text-brand !text-[20px]">{{ icono(j.type) }}</span>
+                <span class="flex-1 min-w-0"><span class="block text-sm font-bold">{{ nombreDe(j.type) }}</span><span class="block text-xs text-muted">{{ j.updatedAt | date: 'd MMM, h:mm a' }}</span></span>
+                <span class="chip !min-h-7" [class.chip-on]="j.status === 'ACTIVE' && j.turnPlayerId === yo()">{{ estado(j) }}</span>
               </button>
             </li>
           }
         </ul>
-        <p class="text-xs text-muted mt-3 mb-0">Siempre por turnos: tú mueves primero y {{ nombre() }} responde cuando pueda.</p>
+        <p class="text-xs text-muted mt-3 mb-0">Siempre por turnos. Si nadie juega en 3 minutos (10 en salto a la cima), pierde quien tenía el turno.</p>
       </app-modal>
     }
 
     @if (abierto(); as j) {
       <app-modal [titulo]="nombreDe(j.type) + ' con ' + nombre()" (cerrar)="cerrar()">
         <div class="flex flex-col gap-3 items-center">
-          <p class="m-0 font-bold">{{ estado(j) }}</p>
+          <p class="m-0 font-bold">{{ estado(j) }}@if (cuenta(j); as c) { <span class="font-normal text-muted"> · quedan {{ c }}</span> }</p>
           @switch (j.type) {
             @case ('TIC_TAC_TOE') {
               <div class="grid grid-cols-3 gap-2 w-full max-w-[260px]">
@@ -88,7 +99,7 @@ import { SaltoCima } from './salto-cima';
               @if (j.status === 'ACTIVE' && j.turnPlayerId === yo()) { <app-salto-cima [foto]="foto()" [nombre]="nombre()" (terminado)="jugar(j, '' + $event)" /> }
             }
           }
-          @if (j.status === 'ACTIVE') { <button type="button" class="btn btn-ghost" [disabled]="ocupado()" (click)="rendirse(j)"><span class="icon">flag</span> Rendirme</button> }
+          @if (j.status === 'ACTIVE') { <button type="button" class="btn btn-ghost" [disabled]="ocupado()" (click)="rendirse(j)" title="Terminar la partida y dar la victoria"><span class="icon">flag</span> Rendirme</button> }
         </div>
       </app-modal>
     }
@@ -98,6 +109,7 @@ export class Juegos implements OnInit {
   readonly otroId = input.required<number>();
   readonly nombre = input('tu conexión');
   readonly foto = input<string | null>(null);
+  readonly cambio = output<JuegoApi[]>();
 
   private readonly api = inject(Api);
   private readonly auth = inject(AuthService);
@@ -109,24 +121,35 @@ export class Juegos implements OnInit {
   protected readonly tipos = TIPOS_JUEGO;
   protected readonly columnas = [0, 1, 2, 3, 4, 5, 6];
   protected readonly lista = signal<JuegoApi[]>([]);
-  protected readonly eligiendo = signal(false);
+  protected readonly panel = signal(false);
+  protected readonly filtro = signal<TipoJuego | null>(null);
   protected readonly abiertoId = signal<number | null>(null);
   protected readonly ocupado = signal(false);
   protected readonly origen = signal<string | null>(null);
+  protected readonly ahora = signal(Date.now());
   protected readonly nombreCasilla = nombreCasilla;
 
-  protected readonly recientes = computed(() => this.lista().slice(0, 4));
+  protected readonly pendientes = computed(() => pendientesDeMi(this.lista(), this.yo()));
+  protected readonly historialFiltrado = computed(() => historial(this.lista(), this.filtro()));
   protected readonly abierto = computed(() => this.lista().find((j) => j.id === this.abiertoId()) ?? null);
   protected readonly michi = computed(() => celdasMichi(this.abierto()?.state ?? '.........'));
   protected readonly cuatro = computed(() => filasCuatro(this.abierto()?.state ?? '.'.repeat(42)));
   private readonly piezas = computed(() => piezasAjedrez(this.abierto()?.state ?? '8/8/8/8/8/8/8/8'));
 
   ngOnInit(): void {
-    this.api.juegosCon(this.otroId()).subscribe({ next: (l) => this.lista.set(l), error: () => this.lista.set([]) });
+    this.api.juegosCon(this.otroId()).subscribe({ next: (l) => this.publicar(l), error: () => this.publicar([]) });
     this.tiempoReal.juegos.pipe(takeUntilDestroyed(this.destruir)).subscribe((j) => {
       if (!this.esDeEstaPareja(j)) return;
-      this.lista.update((l) => [j, ...l.filter((x) => x.id !== j.id)]);
+      this.publicar([j, ...this.lista().filter((x) => x.id !== j.id)]);
     });
+    const reloj = setInterval(() => this.ahora.set(Date.now()), 1000);
+    this.destruir.onDestroy(() => clearInterval(reloj));
+  }
+
+  abrir(j: JuegoApi): void {
+    this.origen.set(null);
+    this.panel.set(false);
+    this.abiertoId.set(j.id);
   }
 
   protected yo(): number {
@@ -141,11 +164,6 @@ export class Juegos implements OnInit {
     return ICONOS_JUEGO[tipo];
   }
 
-  protected resumen(j: JuegoApi): string {
-    if (j.status === 'ACTIVE') return j.turnPlayerId === this.yo() ? 'te toca' : 'esperando';
-    return j.status === 'DRAW' ? 'empate' : j.winnerId === this.yo() ? 'ganaste' : 'perdiste';
-  }
-
   protected estado(j: JuegoApi): string {
     return textoEstado(j, this.yo(), this.nombre());
   }
@@ -154,9 +172,10 @@ export class Juegos implements OnInit {
     return textoCima(j, this.yo(), this.nombre());
   }
 
-  protected abrir(j: JuegoApi): void {
-    this.origen.set(null);
-    this.abiertoId.set(j.id);
+  protected cuenta(j: JuegoApi): string | null {
+    if (j.status !== 'ACTIVE') return null;
+    const s = segundosRestantes(j.turnDeadline, this.ahora());
+    return s === null ? null : formatoCuenta(s);
   }
 
   protected cerrar(): void {
@@ -197,9 +216,8 @@ export class Juegos implements OnInit {
     this.api.iniciarJuego(this.otroId(), tipo).subscribe({
       next: (j) => {
         this.ocupado.set(false);
-        this.eligiendo.set(false);
         this.analitica.capturar('juego_iniciado', { tipo });
-        this.lista.update((l) => [j, ...l.filter((x) => x.id !== j.id)]);
+        this.publicar([j, ...this.lista().filter((x) => x.id !== j.id)]);
         this.abrir(j);
       },
       error: (e: unknown) => {
@@ -238,10 +256,15 @@ export class Juegos implements OnInit {
   }
 
   private reemplazar(n: JuegoApi): void {
-    this.lista.update((l) => [n, ...l.filter((x) => x.id !== n.id)]);
+    this.publicar([n, ...this.lista().filter((x) => x.id !== n.id)]);
     if (n.status !== 'ACTIVE') {
       this.analitica.capturar('juego_terminado', { tipo: n.type, resultado: n.status === 'DRAW' ? 'empate' : n.winnerId === this.yo() ? 'victoria' : 'derrota' });
     }
+  }
+
+  private publicar(lista: JuegoApi[]): void {
+    this.lista.set(lista);
+    this.cambio.emit(lista);
   }
 
   private esDeEstaPareja(j: JuegoApi): boolean {

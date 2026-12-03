@@ -232,7 +232,7 @@ export class Shell implements OnInit {
 
   ngOnInit(): void {
     this.auth.cargarUniversidades().subscribe();
-    this.funciones.cargar().subscribe(() => this.momentos.cargar());
+    this.funciones.cargar().subscribe({ next: () => this.momentos.cargar(), error: () => undefined });
     this.cuenta.cargar();
     const token = this.auth.token();
     if (token !== null) this.tiempoReal.conectar(token);
@@ -258,6 +258,7 @@ export class Shell implements OnInit {
     });
 
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destruir)).subscribe((e) => {
+      this.funciones.refrescar();
       this.menuAbierto.set(false);
       const enMensajes = (e as NavigationEnd).urlAfterRedirects.startsWith('/mensajes');
       this.enMensajes.set(enMensajes);
