@@ -16,6 +16,44 @@ export const MOTIVOS: { valor: MotivoReporte; texto: string }[] = [
   { valor: 'OTHER', texto: 'Otro motivo' },
 ];
 
+const PISTAS: { valor: CategoriaMercado; palabras: string[] }[] = [
+  { valor: 'CALCULATOR', palabras: ['calculadora', 'casio', 'texas', 'hp'] },
+  { valor: 'LAB_COAT', palabras: ['bata', 'mandil', 'guardapolvo', 'laboratorio'] },
+  { valor: 'ROOM', palabras: ['cuarto', 'habitacion', 'depa', 'departamento', 'alquiler', 'alquilo', 'roomie'] },
+  { valor: 'CLASS', palabras: ['clase', 'clases', 'asesoria', 'asesorias', 'tutoria', 'nivelacion', 'enseno'] },
+  { valor: 'BOOK', palabras: ['libro', 'libros', 'separata', 'separatas', 'manual', 'edicion', 'novela'] },
+];
+
+function sinTildes(texto: string): string {
+  return texto.toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '');
+}
+
+function palabrasDe(texto: string): string[] {
+  return sinTildes(texto).split(/[^a-z0-9]+/).filter((p) => p !== '');
+}
+
+export function sugerirCategoria(texto: string): CategoriaMercado | null {
+  const palabras = new Set(palabrasDe(texto));
+  return PISTAS.find((p) => p.palabras.some((w) => palabras.has(w)))?.valor ?? null;
+}
+
+export function hashtagsDe(texto: string): string[] {
+  const vistos = new Set<string>();
+  for (const m of texto.matchAll(/#([\p{L}\p{N}_]{2,30})/gu)) {
+    vistos.add(sinTildes(m[1]));
+    if (vistos.size === 8) break;
+  }
+  return [...vistos];
+}
+
+export function unirHashtags(texto: string): string {
+  return palabrasDe(texto.replace(/#/g, ' ')).slice(0, 8).map((p) => `#${p.slice(0, 30)}`).join(' ');
+}
+
+export function sinHashtags(texto: string): string {
+  return texto.replace(/(^|\s)#[\p{L}\p{N}_]{2,30}/gu, '$1').replace(/[ \t]+/g, ' ').trim();
+}
+
 export function textoCategoria(categoria: CategoriaMercado): string {
   return CATEGORIAS.find((c) => c.valor === categoria)?.texto ?? categoria;
 }

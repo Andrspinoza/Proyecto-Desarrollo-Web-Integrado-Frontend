@@ -6,7 +6,7 @@ import { Api } from '../../core/api.service';
 import { AnaliticaService } from '../../core/analitica';
 import { Avisos } from '../../core/avisos.service';
 import { mensajeDeError } from '../../core/errores';
-import { CATEGORIAS, MOTIVOS, centimosDe, formatoPrecio, textoCategoria, textoEstado } from '../../core/mercado';
+import { CATEGORIAS, MOTIVOS, centimosDe, formatoPrecio, sinHashtags, sugerirCategoria, textoCategoria, textoEstado, unirHashtags } from '../../core/mercado';
 import { Modal } from '../../ui/modal';
 
 @Component({
@@ -53,7 +53,12 @@ import { Modal } from '../../ui/modal';
                 <span class="chip shrink-0">{{ categoriaTexto(p.category) }}</span>
               </div>
               <p class="font-extrabold text-brand text-xl mt-2 mb-0">{{ precio(p.priceCents) }}</p>
-              @if (p.description) { <p class="text-sm text-muted mt-2 mb-0 leading-relaxed break-words">{{ p.description }}</p> }
+              @if (sinTags(p.description); as d) { <p class="text-sm text-muted mt-2 mb-0 leading-relaxed break-words whitespace-pre-line">{{ d }}</p> }
+              @if (p.tags?.length) {
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  @for (t of p.tags; track t) { <button type="button" class="text-xs font-bold text-brand bg-transparent border-0 p-0 cursor-pointer hover:underline" [title]="'Ver más con #' + t" (click)="buscarTag(t)">#{{ t }}</button> }
+                </div>
+              }
               <div class="flex items-center gap-2 mt-4 pt-3 border-t border-line mt-auto">
                 @if (p.mine) {
                   <span class="text-xs text-muted flex-1">{{ estado(p.status) }}</span>
@@ -75,11 +80,17 @@ import { Modal } from '../../ui/modal';
     @if (publicando()) {
       <app-modal titulo="Nueva publicación" (cerrar)="publicando.set(false)">
         <form class="flex flex-col gap-3" (submit)="publicar($event)">
-          <select class="field" name="categoria" aria-label="Categoría" [value]="nuevaCategoria()" (change)="nuevaCategoria.set($any($event.target).value)">
-            @for (c of categorias; track c.valor) { <option [value]="c.valor">{{ c.texto }}</option> }
-          </select>
-          <input class="field" name="titulo" maxlength="80" placeholder="Título" aria-label="Título" [value]="titulo()" (input)="titulo.set($any($event.target).value)" />
-          <textarea class="field" name="descripcion" rows="3" maxlength="1000" placeholder="Descripción: estado, edición, zona…" aria-label="Descripción" [value]="descripcion()" (input)="descripcion.set($any($event.target).value)"></textarea>
+          <input class="field" name="titulo" maxlength="80" placeholder="¿Qué ofreces? Ej.: Libro de Cálculo de Stewart" aria-label="Título" [value]="titulo()" (input)="escribirTitulo($any($event.target).value)" />
+          <input class="field" name="hashtags" placeholder="Hashtags: #calculo #ingenieria" aria-label="Hashtags" title="Palabras clave para que te encuentren al buscar. Hasta 8." [value]="hashtags()" (input)="hashtags.set($any($event.target).value)" />
+          <textarea class="field" name="descripcion" rows="3" maxlength="700" placeholder="Descripción: estado, edición, zona…" aria-label="Descripción" [value]="descripcion()" (input)="descripcion.set($any($event.target).value)"></textarea>
+          <div>
+            <p class="text-sm font-bold m-0 mb-2">¿Qué tipo es?</p>
+            <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo">
+              @for (c of categorias; track c.valor) {
+                <button type="button" role="radio" class="chip cursor-pointer" [attr.aria-checked]="nuevaCategoria() === c.valor" [class.chip-on]="nuevaCategoria() === c.valor" (click)="elegirTipo(c.valor)"><span class="icon !text-[18px]">{{ c.icono }}</span> {{ c.texto }}</button>
+              }
+            </div>
+          </div>
           <input class="field" name="precio" inputmode="decimal" placeholder="Precio en soles (0 si lo conversan)" aria-label="Precio" [value]="precio_()" (input)="precio_.set($any($event.target).value)" />
           @if (error()) { <p class="error-text m-0">{{ error() }}</p> }
           <p class="text-xs text-muted m-0">No se permiten tesis o exámenes hechos, drogas, armas, apuestas ni contenido sexual. Con tres reportes la publicación se oculta.</p>
@@ -115,8 +126,10 @@ export class Mercado implements OnInit {
   protected readonly categoria = signal<CategoriaMercado | null>(null);
   protected readonly texto = signal('');
   protected readonly publicando = signal(false);
-  protected readonly nuevaCategoria = signal<CategoriaMercado>('BOOK');
+  protected readonly nuevaCategoria = signal<CategoriaMercado | null>(null);
+  private tipoAMano = false;
   protected readonly titulo = signal('');
+  protected readonly hashtags = signal('');
   protected readonly descripcion = signal('');
   protected readonly precio_ = signal('');
   protected readonly error = signal('');
@@ -155,6 +168,29 @@ export class Mercado implements OnInit {
     this.cargar();
   }
 
+  protected sinTags(texto: string): string {
+    return sinHashtags(texto);
+  }
+
+  protected escribirTitulo(valor: string): void {
+    this.titulo.set(valor);
+    if (this.tipoAMano) return;
+    const sugerida = sugerirCategoria(valor);
+    if (sugerida !== null) this.nuevaCategoria.set(sugerida);
+  }
+
+  protected elegirTipo(c: CategoriaMercado): void {
+    this.tipoAMano = true;
+    this.nuevaCategoria.set(c);
+  }
+
+  protected buscarTag(tag: string): void {
+    this.mias.set(false);
+    this.texto.set(tag);
+    this.analitica.capturar('mercado_hashtag', { tag });
+    this.cargar();
+  }
+
   protected contactar(p: PublicacionMercadoApi): void {
     this.analitica.capturar('mercado_contacto', { categoria: p.category });
   }
@@ -166,13 +202,23 @@ export class Mercado implements OnInit {
       this.error.set('Escribe un precio válido, por ejemplo 45 o 45.50.');
       return;
     }
+    const categoria = this.nuevaCategoria();
+    if (categoria === null) {
+      this.error.set('Elige qué tipo es tu publicación.');
+      return;
+    }
+    const tags = unirHashtags(this.hashtags());
+    const descripcion = [this.descripcion().trim(), tags].filter((t) => t !== '').join('\n\n');
     this.error.set('');
     this.ocupado.set(true);
-    this.api.publicarEnMercado({ category: this.nuevaCategoria(), title: this.titulo(), description: this.descripcion(), priceCents: centimos }).subscribe({
+    this.api.publicarEnMercado({ category: categoria, title: this.titulo(), description: descripcion, priceCents: centimos }).subscribe({
       next: () => {
         this.ocupado.set(false);
         this.publicando.set(false);
         this.titulo.set('');
+        this.hashtags.set('');
+        this.nuevaCategoria.set(null);
+        this.tipoAMano = false;
         this.descripcion.set('');
         this.precio_.set('');
         this.avisos.ok('Publicación creada.');

@@ -308,6 +308,7 @@ export interface PublicacionMercadoApi {
   status: 'ACTIVE' | 'SOLD' | 'REMOVED' | 'HIDDEN';
   mine: boolean;
   createdAt: string;
+  tags: string[];
 }
 
 export type MotivoConfesion = 'HARASSMENT' | 'HATE' | 'PRIVATE_INFO' | 'SEXUAL' | 'SELF_HARM' | 'SPAM' | 'OTHER';
