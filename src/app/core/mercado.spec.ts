@@ -1,6 +1,20 @@
-import { centimosDe, formatoPrecio, textoCategoria, textoEstado } from './mercado';
+import { centimosDe, formatoPrecio, hashtagsDe, sinHashtags, sugerirCategoria, textoCategoria, textoEstado, unirHashtags } from './mercado';
 
 describe('mercado', () => {
+  it('sugiere el tipo según lo que escribe la persona', () => {
+    expect(sugerirCategoria('Vendo calculadora Casio fx-991')).toBe('CALCULATOR');
+    expect(sugerirCategoria('Alquilo habitación cerca al campus')).toBe('ROOM');
+    expect(sugerirCategoria('Libro de Cálculo #stewart')).toBe('BOOK');
+    expect(sugerirCategoria('Algo raro')).toBeNull();
+  });
+
+  it('lee y arma los hashtags sin tildes ni repetidos', () => {
+    expect(hashtagsDe('Libro #Cálculo #ingeniería #calculo')).toEqual(['calculo', 'ingenieria']);
+    expect(unirHashtags('cálculo #UTP  ciclo1')).toBe('#calculo #utp #ciclo1');
+    expect(unirHashtags('   ')).toBe('');
+    expect(sinHashtags('Casi nuevo\n\n#calculo #utp')).toBe('Casi nuevo');
+  });
+
   it('muestra el precio en soles, sin decimales si es entero', () => {
     expect(formatoPrecio(6000)).toBe('S/ 60');
     expect(formatoPrecio(4550)).toBe('S/ 45.50');
