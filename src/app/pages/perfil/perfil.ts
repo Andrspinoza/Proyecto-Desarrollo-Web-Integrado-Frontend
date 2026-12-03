@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { carrerasDe } from '../../core/carreras';
 import { forkJoin, of, switchMap } from 'rxjs';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -50,7 +51,7 @@ import { Funciones } from '../../core/funciones.service';
       </section>
 
       <section class="card p-5 sm:p-7"><h2 class="font-display text-xl font-bold m-0 mb-4">Sobre ti</h2><app-campos-personales [estado]="estado" /></section>
-      <section class="card p-5 sm:p-7"><h2 class="font-display text-xl font-bold m-0 mb-4">Vida universitaria</h2><app-campos-academicos [estado]="estado" [sedes]="sedes()" /></section>
+      <section class="card p-5 sm:p-7"><h2 class="font-display text-xl font-bold m-0 mb-4">Vida universitaria</h2><app-campos-academicos [estado]="estado" [sedes]="sedes()" [carreras]="carreras()" /></section>
       <section class="card p-5 sm:p-7"><h2 class="font-display text-xl font-bold m-0 mb-4">Gustos y habilidades</h2><app-campos-gustos [estado]="estado" [intereses]="intereses()" [habilidades]="habilidades()" /></section>
       <section class="card p-5 sm:p-7"><h2 class="font-display text-xl font-bold m-0 mb-4">Descripción y privacidad</h2><app-campos-sobre-ti [estado]="estado" /></section>
 
@@ -101,6 +102,8 @@ export class Perfil implements OnInit {
   protected readonly bloqueos = signal<BloqueoApi[]>([]);
   protected readonly fotoVista = computed(() => (this.quitar() ? null : this.auth.yo()?.photoUrl ?? null));
   protected readonly sedes = computed(() => metaUniversidad(this.auth.universidad()?.emailDomain).sedes);
+  protected readonly carreras = computed(() => carrerasDe(this.auth.universidad()?.emailDomain));
+  private readonly sincronizarCarreras = effect(() => this.estado.carrerasPermitidas.set(this.carreras()));
 
   ngOnInit(): void {
     const yo = this.auth.yo();

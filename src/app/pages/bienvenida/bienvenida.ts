@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { carrerasDe } from '../../core/carreras';
 import { Router } from '@angular/router';
 import { forkJoin, of, switchMap } from 'rxjs';
 import { Api } from '../../core/api.service';
@@ -40,7 +41,7 @@ import { TemaToggle } from '../../ui/tema-toggle';
               <app-foto-selector [fotoActual]="fotoVista()" [genero]="estado.genero()" [nombre]="auth.nombre()" (elegida)="foto.set($event)" (quitada)="foto.set(null)" />
               <div class="mt-6"><app-campos-personales [estado]="estado" /></div>
             }
-            @case (1) { <app-campos-academicos [estado]="estado" [sedes]="sedes()" /> }
+            @case (1) { <app-campos-academicos [estado]="estado" [sedes]="sedes()" [carreras]="carreras()" /> }
             @case (2) { <app-campos-gustos [estado]="estado" [intereses]="intereses()" [habilidades]="habilidades()" /> }
             @default { <app-campos-sobre-ti [estado]="estado" /> }
           }
@@ -83,6 +84,8 @@ export class Bienvenida implements OnInit {
   protected readonly habilidades = signal<ItemCatalogo[]>([]);
   protected readonly fotoVista = computed(() => this.auth.yo()?.photoUrl ?? null);
   protected readonly sedes = computed(() => metaUniversidad(this.auth.universidad()?.emailDomain).sedes);
+  protected readonly carreras = computed(() => carrerasDe(this.auth.universidad()?.emailDomain));
+  private readonly sincronizarCarreras = effect(() => this.estado.carrerasPermitidas.set(this.carreras()));
   protected readonly puedeAvanzar = computed(() => {
     switch (this.paso()) {
       case 0: return this.estado.datosPersonalesValidos();
