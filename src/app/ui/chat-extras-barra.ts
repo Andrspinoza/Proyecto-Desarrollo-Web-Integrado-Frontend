@@ -14,7 +14,7 @@ import { Modal } from './modal';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Modal],
   template: `
-    <div class="flex items-center gap-1 px-3 pt-2 bg-surface">
+    <div class="flex flex-wrap items-center gap-1 px-3 pt-2 bg-surface min-w-0">
       <button type="button" class="btn btn-ghost !min-h-9 !px-2" aria-label="Enviar un sticker" title="Enviar un sticker" (click)="stickers.set(true)"><span class="icon">sentiment_satisfied</span></button>
       @if (grabando()) {
         <button type="button" class="btn btn-primary !min-h-9" aria-label="Detener y enviar la nota de voz" title="Detener y enviar la nota de voz" (click)="detener()"><span class="icon">stop</span> {{ segundos() }} s</button>
@@ -25,7 +25,7 @@ import { Modal } from './modal';
         <span class="icon">photo_camera</span>
         <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" (change)="elegirFoto($event)" />
       </label>
-      <span class="text-xs text-muted ml-1">La foto se ve una sola vez</span>
+      <span class="text-xs text-muted ml-1 min-w-0 truncate">La foto se ve una sola vez</span>
     </div>
     @if (stickers()) {
       <app-modal titulo="Elige un sticker" (cerrar)="stickers.set(false)">

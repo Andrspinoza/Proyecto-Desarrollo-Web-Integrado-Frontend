@@ -24,8 +24,8 @@ import { Funciones } from '../../core/funciones.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DatePipe, Avatar, Juegos, ChatMedio, ChatExtrasBarra, Reacciones],
   template: `
-    <div class="card overflow-hidden grid md:grid-cols-[300px_1fr] h-[calc(100dvh-9.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[420px]">
-      <aside class="border-r border-line overflow-y-auto" [class.hidden]="seleccionado() !== null" [class.md:block]="true">
+    <div class="card overflow-hidden grid grid-cols-[minmax(0,1fr)] md:grid-cols-[300px_minmax(0,1fr)] h-[calc(100dvh-9.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[420px]">
+      <aside class="border-r border-line overflow-y-auto min-w-0" [class.hidden]="seleccionado() !== null" [class.md:block]="true">
         <h1 class="font-display text-xl font-bold m-0 p-4 border-b border-line">Mensajes</h1>
         @if (cargando()) { <p class="p-4 text-muted m-0">Cargando…</p> }
         @else if (contactos().length === 0) {
@@ -49,7 +49,7 @@ import { Funciones } from '../../core/funciones.service';
         }
       </aside>
 
-      <section class="flex flex-col min-h-0" [class.hidden]="seleccionado() === null" [class.md:flex]="true">
+      <section class="flex flex-col min-h-0 min-w-0 w-full" [class.hidden]="seleccionado() === null" [class.md:flex]="true">
         @if (seleccionado(); as id) {
           <header class="flex items-center gap-3 p-3 border-b border-line">
             <button type="button" class="md:hidden btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Volver a la lista" title="Volver a la lista" (click)="volver()"><span class="icon">arrow_back</span></button>
@@ -59,7 +59,7 @@ import { Funciones } from '../../core/funciones.service';
             <a routerLink="/planes" class="btn btn-ghost !min-h-10" title="Proponer una salida o un plan de estudio"><span class="icon !text-[20px]">event</span><span class="hidden sm:inline">Proponer un plan</span></a>
           </header>
 
-          <div #hilo class="flex-1 overflow-y-auto p-4 space-y-2 bg-canvas" aria-live="polite">
+          <div #hilo class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 space-y-2 bg-canvas" aria-live="polite">
             @if (cargandoConversacion()) {
               <p class="m-auto text-muted">Cargando…</p>
             } @else if (mensajes().length === 0 && medios().length === 0) {
@@ -100,8 +100,8 @@ import { Funciones } from '../../core/funciones.service';
           </div>
 
           @if (funciones.activa('chat-extras')) { <app-chat-extras-barra [otroId]="id" (enviado)="medioNuevo($event)" /> }
-          <form class="flex gap-2 p-3 border-t border-line bg-surface" (submit)="enviar($event)">
-            <input class="field flex-1" name="mensaje" maxlength="1000" autocomplete="off" placeholder="Escribe un mensaje…" aria-label="Mensaje" [value]="texto()" (input)="texto.set($any($event.target).value)" />
+          <form class="flex gap-2 p-3 border-t border-line bg-surface min-w-0" (submit)="enviar($event)">
+            <input class="field flex-1 min-w-0" name="mensaje" maxlength="1000" autocomplete="off" placeholder="Escribe un mensaje…" aria-label="Mensaje" [value]="texto()" (input)="texto.set($any($event.target).value)" />
             <button type="submit" class="btn btn-primary !min-w-12 !px-3" [disabled]="enviando() || !texto().trim()" aria-label="Enviar" title="Enviar"><span class="icon icon-fill">send</span></button>
           </form>
         } @else {
