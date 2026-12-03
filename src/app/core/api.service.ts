@@ -113,6 +113,16 @@ export class Api {
     return this.http.put<{ photoUrl: string }>(`${this.base}/students/me/photo`, formulario);
   }
 
+  agregarFotoGaleria(archivo: Blob): Observable<{ photoUrl: string }> {
+    const formulario = new FormData();
+    formulario.append('file', archivo, 'foto.jpg');
+    return this.http.post<{ photoUrl: string }>(`${this.base}/students/me/gallery`, formulario);
+  }
+
+  quitarFotoGaleria(clave: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/students/me/gallery/${encodeURIComponent(clave)}`);
+  }
+
   quitarFoto(): Observable<void> {
     return this.http.delete<void>(`${this.base}/students/me/photo`);
   }
