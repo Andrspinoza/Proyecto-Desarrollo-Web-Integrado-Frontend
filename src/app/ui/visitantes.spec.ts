@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PlanApi } from '../core/api.models';
 import { beneficiosDe } from '../pages/premium/premium';
+import { textoPista } from './visitantes';
 import { titularVisitas } from './visitantes';
 
 describe('titularVisitas', () => {
@@ -25,5 +26,12 @@ describe('beneficiosDe', () => {
 
   it('Campus ofrece ver quién vio el perfil', () => {
     expect(beneficiosDe(plan('CAMPUS'))[0]).toBe('Ves quién vio tu perfil y cuántas veces');
+  });
+});
+
+describe('pistas de visitas', () => {
+  it('describe a la persona sin decir quién es', () => {
+    expect(textoPista({ initial: 'A', gender: 'FEMALE', sameUniversity: true, lastViewedAt: '' })).toBe('Una chica de tu universidad, A…');
+    expect(textoPista({ initial: 'J', gender: null, sameUniversity: false, lastViewedAt: '' })).toBe('Alguien de otra universidad, J…');
   });
 });
