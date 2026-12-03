@@ -49,6 +49,7 @@ const REGLAS: Regla[] = [
   ['POST', /^\/confessions\/(replies\/)?\d+\/reports$/, 'confesion_reporte'],
   ['GET', /^\/listings$/, 'mercado_busqueda'],
   ['POST', /^\/listings$/, 'mercado_publicado'],
+  ['POST', /^\/listings\/\d+\/photos$/, 'mercado_foto_subida'],
   ['PATCH', /^\/listings\/\d+\/sold$/, 'mercado_vendido'],
   ['POST', /^\/listings\/\d+\/reports$/, 'mercado_reporte'],
   ['POST', /^\/games\/\d+\/forfeit$/, 'juego_rendido'],
