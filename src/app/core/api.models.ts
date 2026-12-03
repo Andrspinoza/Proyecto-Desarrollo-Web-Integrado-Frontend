@@ -329,6 +329,12 @@ export interface PublicacionMercadoApi {
   photoUrls?: string[];
 }
 
+export interface PresenciaApi {
+  studentId: number;
+  online: boolean;
+  lastSeenAt: string | null;
+}
+
 export type MotivoConfesion = 'HARASSMENT' | 'HATE' | 'PRIVATE_INFO' | 'SEXUAL' | 'SELF_HARM' | 'SPAM' | 'OTHER';
 
 export interface ConfesionApi {

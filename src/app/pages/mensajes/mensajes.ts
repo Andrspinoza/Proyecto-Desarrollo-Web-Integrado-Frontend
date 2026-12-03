@@ -18,6 +18,8 @@ import { ChatMedio } from '../../ui/chat-medio';
 import { Juegos } from '../../ui/juegos';
 import { Reacciones } from '../../ui/reacciones';
 import { Funciones } from '../../core/funciones.service';
+import { forkJoin } from 'rxjs';
+import { PresenciaApi } from '../../core/api.models';
 
 @Component({
   selector: 'app-mensajes',
@@ -40,7 +42,7 @@ import { Funciones } from '../../core/funciones.service';
             @for (id of contactos(); track id) {
               <li>
                 <button type="button" class="w-full flex items-center gap-3 px-4 py-3 text-left bg-transparent border-0 cursor-pointer hover:bg-subtle" [class.bg-brand-soft]="seleccionado() === id" (click)="elegir(id)">
-                  <app-avatar [foto]="personas.de(id)?.photoUrl ?? null" [genero]="personas.de(id)?.profile?.gender ?? null" [nombre]="personas.nombre(id)" [tam]="46" />
+                  <span class="relative"><app-avatar [foto]="personas.de(id)?.photoUrl ?? null" [genero]="personas.de(id)?.profile?.gender ?? null" [nombre]="personas.nombre(id)" [tam]="46" />@if (presencias()[id]?.online) { <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-white" aria-label="En línea"></span> }</span>
                   <span class="min-w-0"><span class="block font-bold truncate">{{ personas.nombre(id) }}</span><span class="block text-xs text-muted truncate">{{ personas.de(id)?.profile?.career }}</span></span>
                 </button>
               </li>
@@ -54,7 +56,7 @@ import { Funciones } from '../../core/funciones.service';
           <header class="flex items-center gap-3 p-3 border-b border-line">
             <button type="button" class="md:hidden btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Volver a la lista" title="Volver a la lista" (click)="volver()"><span class="icon">arrow_back</span></button>
             <app-avatar [foto]="personas.de(id)?.photoUrl ?? null" [genero]="personas.de(id)?.profile?.gender ?? null" [nombre]="personas.nombre(id)" [tam]="40" />
-            <a [routerLink]="['/personas', id]" class="font-bold text-ink no-underline flex-1 truncate">{{ personas.nombre(id) }}</a>
+            <span class="flex-1 min-w-0"><a [routerLink]="['/personas', id]" class="block font-bold text-ink no-underline truncate">{{ personas.nombre(id) }}</a>@if (etiquetaPresencia(id); as etiqueta) { <span class="text-xs text-muted">{{ etiqueta }}</span> }</span>
             @if (funciones.activa('games')) { <app-juegos #panelJuegos [otroId]="id" [nombre]="personas.de(id)?.firstName ?? 'tu conexión'" [foto]="personas.de(id)?.photoUrl ?? null" (cambio)="juegos.set($event)" /> }
             <a routerLink="/planes" class="btn btn-ghost !min-h-10" title="Proponer una salida o un plan de estudio"><span class="icon !text-[20px]">event</span><span class="hidden sm:inline">Proponer un plan</span></a>
           </header>
@@ -129,6 +131,7 @@ export class Mensajes implements OnInit {
   protected readonly enviando = signal(false);
   protected readonly cargandoConversacion = signal(false);
   protected readonly contactos = signal<number[]>([]);
+  protected readonly presencias = signal<Record<number, PresenciaApi>>({});
   protected readonly seleccionado = signal<number | null>(null);
   protected readonly mensajes = signal<MensajeApi[]>([]);
   protected readonly texto = signal('');
@@ -158,11 +161,16 @@ export class Mensajes implements OnInit {
   }
 
   ngOnInit(): void {
+    const actualizarPresencia = () => { if (document.visibilityState === 'visible') this.cargarPresencias(); };
+    const timer = setInterval(actualizarPresencia, 60_000);
+    document.addEventListener('visibilitychange', actualizarPresencia);
+    this.destruir.onDestroy(() => { clearInterval(timer); document.removeEventListener('visibilitychange', actualizarPresencia); });
     this.api.conexiones().subscribe({
       next: (lista: ConexionApi[]) => {
         const yo = this.auth.yo()?.id;
         const ids = lista.filter((c) => c.status === 'ACCEPTED').map((c) => (c.requesterId === yo ? c.recipientId : c.requesterId));
         this.contactos.set(ids);
+        this.cargarPresencias();
         this.personas.cargar(ids).subscribe(() => {
           this.cargando.set(false);
           const con = Number(this.ruta.snapshot.queryParamMap.get('con'));
@@ -183,6 +191,26 @@ export class Mensajes implements OnInit {
     this.tiempoReal.borrados.pipe(takeUntilDestroyed(this.destruir)).subscribe((b) => this.mensajes.update((lista) => aplicarBorrado(lista, b)));
     this.tiempoReal.mensajes.pipe(takeUntilDestroyed(this.destruir)).subscribe((m) => {
       if (m.senderId === this.seleccionado()) this.mensajes.update((lista) => (lista.some((x) => x.id === m.id) ? lista : [...lista, m]));
+    });
+  }
+
+  protected etiquetaPresencia(id: number): string {
+    const presencia = this.presencias()[id];
+    if (!presencia) return '';
+    if (presencia.online) return 'En línea';
+    if (!presencia.lastSeenAt) return 'Sin actividad reciente';
+    const minutos = Math.max(1, Math.floor((Date.now() - new Date(presencia.lastSeenAt).getTime()) / 60_000));
+    return minutos < 60 ? `Activo hace ${minutos} min` : 'Sin actividad reciente';
+  }
+
+  private cargarPresencias(): void {
+    const ids = this.contactos();
+    if (!ids.length) { this.presencias.set({}); return; }
+    const lotes = [];
+    for (let i = 0; i < ids.length; i += 50) lotes.push(this.api.presencias(ids.slice(i, i + 50)));
+    forkJoin(lotes).pipe(takeUntilDestroyed(this.destruir)).subscribe({
+      next: (listas) => this.presencias.set(Object.fromEntries(listas.flat().map((p) => [p.studentId, p]))),
+      error: () => this.presencias.set({}),
     });
   }
 

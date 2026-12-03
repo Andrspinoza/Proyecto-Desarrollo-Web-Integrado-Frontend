@@ -32,6 +32,7 @@ import {
   ReaccionApi,
   MotivoReporte,
   PublicacionMercadoApi,
+  PresenciaApi,
   ConfesionApi,
   ConfesionDetalleApi,
   MotivoConfesion,
@@ -69,6 +70,14 @@ export class Api {
 
   universidades(): Observable<Universidad[]> {
     return this.http.get<Universidad[]>(`${this.base}/universities`);
+  }
+
+  pingPresencia(): Observable<void> {
+    return this.http.post<void>(`${this.base}/presence/ping`, {});
+  }
+
+  presencias(ids: number[]): Observable<PresenciaApi[]> {
+    return this.http.get<PresenciaApi[]>(`${this.base}/presence`, { params: new HttpParams().set('ids', ids.join(',')) });
   }
 
   registrar(datos: { universityId: number; email: string; password: string; firstName: string; lastName: string; birthDate: string; acceptedTerms: boolean }): Observable<{ studentId: number; message: string }> {
