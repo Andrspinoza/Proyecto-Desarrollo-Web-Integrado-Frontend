@@ -18,6 +18,7 @@ import { UniBadge } from '../ui/uni-badge';
 import { TemaToggle } from '../ui/tema-toggle';
 import { Logo } from '../ui/logo';
 import { RecientesBusqueda } from '../ui/recientes-busqueda';
+import { Pie } from '../ui/pie';
 import { BusquedasRecientes } from '../core/busquedas-recientes';
 
 interface Enlace {
@@ -29,7 +30,7 @@ interface Enlace {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo, RecientesBusqueda],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo, RecientesBusqueda, Pie],
   template: `
     <header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-md border-b border-line">
       <div class="h-14 lg:h-16 max-w-[1200px] mx-auto px-3 lg:px-6 flex items-center gap-2 lg:gap-6">
@@ -156,6 +157,7 @@ interface Enlace {
           </div>
         }
         <router-outlet />
+        <app-pie />
       </div>
     </main>
 

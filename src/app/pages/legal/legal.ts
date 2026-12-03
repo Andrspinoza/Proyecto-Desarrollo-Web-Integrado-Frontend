@@ -113,13 +113,13 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           <p>¿Qué sale? es un proyecto académico y se ofrece tal como está. Hacemos lo posible para que funcione bien y sea seguro, pero puede haber interrupciones o errores. No respondemos por lo que hagan otros usuarios dentro o fuera de la plataforma, salvo lo que la ley peruana no permita excluir.</p>
 
           <h2>13. Nuestra marca y nuestro código</h2>
-          <p>El nombre, el logo, el diseño y el código de ¿Qué sale? son del equipo del proyecto. No puedes copiarlos, extraer datos de la plataforma de forma automática ni intentar vulnerar su seguridad.</p>
+          <p>¿Qué sale?, con su nombre, logo, diseño y código, es obra de <strong>André Espinoza</strong>, su titular, quien lo desarrolló con el consentimiento de sus compañeros de curso. Todos los derechos reservados. No puedes copiarlos, distribuirlos ni modificarlos sin su autorización escrita, ni extraer datos de la plataforma de forma automática o intentar vulnerar su seguridad. Contacto: <a [href]="'mailto:' + correo">{{ correo }}</a>.</p>
 
           <h2>14. Cambios a estos términos</h2>
           <p>Si los cambiamos, te avisaremos y te pediremos que los aceptes otra vez al entrar. Si no estás de acuerdo, puedes eliminar tu cuenta.</p>
 
           <h2>15. Ley aplicable, reclamos y contacto</h2>
-          <p>Estos términos se rigen por las leyes del Perú. Escríbenos a <a [href]="'mailto:' + correo">{{ correo }}</a> para cualquier consulta o reclamo. También puedes acudir al Indecopi.</p>
+          <p>Estos términos se rigen por las leyes del Perú. Escríbenos a <a [href]="'mailto:' + correo">{{ correo }}</a> para cualquier consulta. Para un reclamo o una queja usa nuestro <a routerLink="/reclamaciones">Libro de Reclamaciones</a>; te respondemos en un plazo máximo de 15 días hábiles. También puedes acudir al Indecopi.</p>
         } @else {
           <h1>Política de privacidad</h1>
           <p class="text-muted">Versión {{ version }} · Conforme a la Ley N.° 29733, Ley de Protección de Datos Personales, y su reglamento (D.S. N.° 016-2024-JUS).</p>
@@ -135,7 +135,7 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           </div>
 
           <h2>1. Quién es responsable de tus datos</h2>
-          <p>El equipo de ¿Qué sale?, proyecto académico del curso Desarrollo Web Integrado de la Universidad Tecnológica del Perú. Contacto: <a [href]="'mailto:' + correo">{{ correo }}</a>.</p>
+          <p>El responsable del tratamiento de tus datos es <strong>André Espinoza</strong>, titular de ¿Qué sale?, proyecto nacido en el curso Desarrollo Web Integrado de la Universidad Tecnológica del Perú. Contacto: <a [href]="'mailto:' + correo">{{ correo }}</a>.</p>
 
           <h2>2. Qué datos guardamos</h2>
           <ul>
@@ -170,9 +170,16 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           </ul>
 
           <h2>6. Proveedores y datos fuera del Perú</h2>
-          <p>Para que la app funcione usamos servidores de Contabo (Estados Unidos), el DNS de Cloudflare, Culqi para pagos, PostHog para métricas y un proveedor de correo para enviarte códigos. Algunos están fuera del Perú. Solo reciben lo necesario para su servicio y deben protegerlo. Al aceptar esta política consientes esa transferencia internacional.</p>
+          <p>Para que la app funcione usamos servidores de Contabo (Estados Unidos), el DNS de Cloudflare, Culqi para pagos, PostHog para métricas (solo si lo aceptas) y Brevo para enviarte correos con códigos y avisos. Algunos están fuera del Perú. Solo reciben lo necesario para su servicio y deben protegerlo. Al aceptar esta política consientes esa transferencia internacional.</p>
 
-          <h2>7. Cuánto tiempo los guardamos</h2>
+          <h2>7. Lo que se guarda en tu dispositivo</h2>
+          <ul>
+            <li><strong>Tu sesión:</strong> un token (JWT) que vence en una hora, guardado en el almacenamiento de la pestaña; se borra al cerrar sesión o al cerrar el navegador.</li>
+            <li><strong>Tus preferencias:</strong> el tema claro u oscuro, tus búsquedas recientes y tu elección sobre la medición de uso, en el almacenamiento local del navegador.</li>
+            <li><strong>Medición de uso:</strong> si la aceptas, PostHog guarda un identificador en el almacenamiento local y en cookies para contar visitas y funciones usadas, sin tu nombre ni tu correo, sin autocaptura y sin grabar tu pantalla. Si la rechazas, no se carga. Puedes cambiar tu elección en «Medición de uso», al pie de la página.</li>
+          </ul>
+
+          <h2>8. Cuánto tiempo los guardamos</h2>
           <ul>
             <li>Mientras tengas tu cuenta.</li>
             <li>Las historias, 24 horas. Las fotos de una sola vista, hasta que se abren.</li>
@@ -180,11 +187,11 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
             <li>Las copias de seguridad se renuevan; lo borrado puede seguir en ellas algunos días hasta que se reemplazan.</li>
           </ul>
 
-          <h2>8. Eliminar tu cuenta</h2>
+          <h2>9. Eliminar tu cuenta</h2>
           <p>Desde Mi perfil. Tu cuenta se desactiva al instante, tu perfil deja de verse y todo se borra a los 30 días, o de inmediato si confirmas con el código que te enviamos. Se borran tus fotos, perfil, mensajes y chats, conexiones, bloqueos, historias, juegos, publicaciones del mercado, confesiones, reseñas, material, reportes, visitas, participaciones y las comunidades y meetups que creaste. Tu registro queda como «Usuario eliminado», sin tu nombre ni tu correo, y tu correo queda libre para volver a registrarte.</p>
 
-          <h2>9. Tus derechos</h2>
-          <p>Tienes derecho a saber qué datos tenemos (información y acceso), a corregirlos (rectificación), a pedir que los borremos (cancelación) y a oponerte a un uso (oposición). Muchas cosas puedes hacerlas tú mismo desde la app. Para lo demás, escríbenos desde tu correo institucional indicando qué derecho quieres ejercer. Respondemos en estos plazos:</p>
+          <h2>10. Tus derechos (ARCO)</h2>
+          <p>La Ley N.° 29733 te da los derechos ARCO: <strong>acceso</strong> (saber qué datos tenemos y cómo los usamos), <strong>rectificación</strong> (corregirlos), <strong>cancelación</strong> (pedir que los borremos) y <strong>oposición</strong> (oponerte a un uso). Muchas cosas puedes hacerlas tú mismo desde la app: editar tu perfil, rechazar la medición o eliminar tu cuenta. Para lo demás, escribe a <a [href]="'mailto:' + correo">{{ correo }}</a> desde tu correo institucional, con el asunto «Derechos ARCO», indicando qué derecho quieres ejercer y sobre qué datos. Si lo pide alguien en tu nombre, debe acreditar que te representa. Respondemos en estos plazos:</p>
           <ul>
             <li>Información: 8 días hábiles.</li>
             <li>Acceso: 20 días hábiles.</li>
@@ -192,10 +199,10 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           </ul>
           <p>Si no respondemos o no estás conforme, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales del Ministerio de Justicia y Derechos Humanos.</p>
 
-          <h2>10. Cómo los protegemos</h2>
+          <h2>11. Cómo los protegemos</h2>
           <p>Conexiones cifradas (HTTPS), contraseñas cifradas, sesiones que vencen, verificación de correo, límites contra intentos de acceso y copias de seguridad. Ningún sistema es infalible: si ocurre un incidente que afecte tus datos, te avisaremos y avisaremos a la autoridad como manda la ley.</p>
 
-          <h2>11. Cambios</h2>
+          <h2>12. Cambios</h2>
           <p>Si cambiamos esta política, te lo diremos y te pediremos aceptarla otra vez al entrar.</p>
         }
       </article>

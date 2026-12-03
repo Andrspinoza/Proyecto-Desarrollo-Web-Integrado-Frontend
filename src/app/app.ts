@@ -4,13 +4,15 @@ import { Avisos } from './core/avisos.service';
 import { AuthService } from './core/auth.service';
 import { Avatar } from './ui/avatar';
 import { Modal } from './ui/modal';
+import { AvisoMedicion } from './ui/aviso-medicion';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, Avatar, Modal],
+  imports: [RouterOutlet, Avatar, Modal, AvisoMedicion],
   template: `
     <router-outlet />
+    <app-aviso-medicion />
 
     <div class="fixed z-[90] left-1/2 -translate-x-1/2 bottom-24 lg:bottom-6 flex flex-col gap-2 w-[min(92vw,420px)] pointer-events-none" aria-live="polite">
       @for (t of avisos.toasts(); track t.id) {

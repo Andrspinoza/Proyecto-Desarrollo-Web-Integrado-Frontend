@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'restablecer', loadComponent: () => import('./pages/clave/restablecer').then((m) => m.Restablecer) },
   { path: 'terminos', data: { tipo: 'terminos' }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
   { path: 'privacidad', data: { tipo: 'privacidad' }, loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal) },
+  { path: 'reclamaciones', loadComponent: () => import('./pages/reclamaciones/reclamaciones').then((m) => m.Reclamaciones) },
   { path: 'verificar', loadComponent: () => import('./pages/clave/verificar').then((m) => m.Verificar) },
   { path: 'bienvenida', canActivate: [authGuard], loadComponent: () => import('./pages/bienvenida/bienvenida').then((m) => m.Bienvenida) },
   {
