@@ -4,7 +4,8 @@ import { forkJoin } from 'rxjs';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Avisos } from '../../core/avisos.service';
-import { ConexionApi, ItemCatalogo } from '../../core/api.models';
+import { ConexionApi, EstudianteApi, ItemCatalogo } from '../../core/api.models';
+import { CarruselFotos } from '../../ui/carrusel-fotos';
 import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
 import { Historia } from '../../ui/historia';
@@ -23,7 +24,7 @@ const MOTIVOS = [
 @Component({
   selector: 'app-persona',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Historia, IconoInteres, Modal, UniversidadEtiqueta],
+  imports: [RouterLink, Historia, IconoInteres, Modal, UniversidadEtiqueta, CarruselFotos],
   template: `
     <a routerLink="/descubrir" class="inline-flex items-center gap-1 text-sm font-bold text-muted no-underline mb-3"><span class="icon !text-[18px]">arrow_back</span> Volver</a>
 
@@ -31,6 +32,7 @@ const MOTIVOS = [
     @else if (!persona()) { <div class="card p-10 text-center"><p class="m-0 text-muted">No encontramos a esta persona o no puedes verla.</p></div> }
     @else if (persona(); as p) {
       <article class="card overflow-hidden max-w-3xl mx-auto">
+        @if (fotosDe(p).length > 1) { <app-carrusel-fotos [fotos]="fotosDe(p)" [nombre]="p.firstName" /> }
         <div class="bg-subtle p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-5">
           <span class="rounded-full ring-[6px] ring-surface shadow-lg"><app-historia [autorId]="p.id" [foto]="p.photoUrl" [genero]="p.profile?.gender ?? null" [nombre]="p.firstName" [tam]="132" /></span>
           <div class="text-center sm:text-left flex-1 min-w-0">
@@ -124,6 +126,10 @@ export class Persona implements OnInit {
     if (c.status === 'PENDING') return c.requesterId === this.auth.yo()?.id ? 'enviada' : 'recibida';
     return 'ninguna';
   });
+
+  protected fotosDe(p: EstudianteApi): string[] {
+    return [...(p.photoUrl ? [p.photoUrl] : []), ...(p.galleryUrls ?? [])];
+  }
 
   ngOnInit(): void {
     if (!Number.isFinite(this.id) || this.id <= 0) {

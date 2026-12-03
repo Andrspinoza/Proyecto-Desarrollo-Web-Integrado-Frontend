@@ -40,6 +40,7 @@ export interface EstudianteApi {
   createdAt: string | null;
   profile: PerfilApi | null;
   photoUrl: string | null;
+  galleryUrls?: string[];
 }
 
 export interface PerfilDatos {
