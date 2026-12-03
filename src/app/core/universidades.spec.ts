@@ -1,6 +1,11 @@
 import { CARRERAS, correoEsDeLaUniversidad, metaUniversidad } from './universidades';
 
 describe('universidades', () => {
+  it('reconoce la UNI y su dominio estudiantil', () => {
+    expect(metaUniversidad('uni.pe').nombre).toBe('Universidad Nacional de Ingeniería');
+    expect(correoEsDeLaUniversidad('alumno@uni.pe', 'uni.pe')).toBe(true);
+    expect(correoEsDeLaUniversidad('alumno@uni.edu.pe', 'uni.pe')).toBe(false);
+  });
   it('conoce las once universidades de la red por su dominio', () => {
     const dominios = ['utp.edu.pe', 'upc.edu.pe', 'utec.edu.pe', 'aloe.ulima.edu.pe', 'usil.pe', 'upn.edu.pe', 'pucp.edu.pe', 'ucvvirtual.edu.pe', 'unmsm.edu.pe', 'uwiener.edu.pe', 'unitru.edu.pe'];
     const siglas = dominios.map((d) => metaUniversidad(d).sigla);

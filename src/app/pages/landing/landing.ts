@@ -128,12 +128,20 @@ interface PerfilEjemplo {
             <ul class="carril list-none m-0 p-0">
               @for (u of universidades; track u.dominio) {
                 <li class="h-20 w-40 shrink-0 rounded-2xl border border-line bg-white flex items-center justify-center px-4" [attr.title]="u.meta.nombre">
-                  <img [src]="u.meta.logo" [alt]="u.meta.nombre" class="object-contain max-w-full" [style.height.px]="u.alto" />
+                  @if (u.meta.logo) {
+                    <img [src]="u.meta.logo" [alt]="u.meta.nombre" class="object-contain max-w-full" [style.height.px]="u.alto" />
+                  } @else {
+                    <span class="font-display font-bold text-2xl" [style.color]="u.meta.fondo">{{ u.meta.sigla }}</span>
+                  }
                 </li>
               }
               @for (u of universidades; track u.dominio) {
                 <li class="copia h-20 w-40 shrink-0 rounded-2xl border border-line bg-white flex items-center justify-center px-4" aria-hidden="true">
-                  <img [src]="u.meta.logo" alt="" class="object-contain max-w-full" [style.height.px]="u.alto" />
+                  @if (u.meta.logo) {
+                    <img [src]="u.meta.logo" alt="" class="object-contain max-w-full" [style.height.px]="u.alto" />
+                  } @else {
+                    <span class="font-display font-bold text-2xl" [style.color]="u.meta.fondo">{{ u.meta.sigla }}</span>
+                  }
                 </li>
               }
             </ul>
@@ -292,6 +300,7 @@ export class Landing {
     { dominio: 'unmsm.edu.pe', alto: 30 },
     { dominio: 'uwiener.edu.pe', alto: 26 },
     { dominio: 'unitru.edu.pe', alto: 52 },
+    { dominio: 'uni.pe', alto: 30 },
   ].map((u) => ({ ...u, meta: metaUniversidad(u.dominio) }));
 
   protected readonly planes = [
