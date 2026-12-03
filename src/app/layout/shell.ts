@@ -65,9 +65,9 @@ interface Enlace {
 
         <nav class="hidden lg:flex items-center gap-0.5 ml-auto" aria-label="Principal">
           @for (e of enlacesVisibles(); track e.ruta) {
-            <a [routerLink]="e.ruta" routerLinkActive="!text-brand !bg-brand-soft" [attr.aria-label]="e.texto" [title]="e.texto" class="relative flex flex-col items-center justify-center min-w-11 h-10 xl:h-14 xl:min-w-[68px] px-1 rounded-full xl:rounded-xl text-muted no-underline hover:bg-subtle">
+            <a [routerLink]="e.ruta" routerLinkActive="!text-brand !bg-brand-soft" [attr.aria-label]="e.texto" [title]="e.texto" class="relative flex flex-col items-center justify-center min-w-11 h-10 2xl:h-14 2xl:min-w-[68px] px-1 rounded-full 2xl:rounded-xl text-muted no-underline hover:bg-subtle">
               <span class="icon !text-[22px]">{{ e.icono }}</span>
-              <span class="hidden xl:block text-[11px] font-bold leading-tight mt-0.5">{{ e.texto }}</span>
+              <span class="hidden 2xl:block text-[11px] font-bold leading-tight mt-0.5">{{ e.texto }}</span>
               @if (e.ruta === '/conexiones' && pendientes() > 0) { <span class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() }}</span> }
               @if (e.ruta === '/mensajes' && sinLeer() > 0) { <span class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ sinLeer() }}</span> }
             </a>
