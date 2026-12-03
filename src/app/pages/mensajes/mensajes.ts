@@ -5,7 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Avisos } from '../../core/avisos.service';
-import { ConexionApi, MedioChatApi, MensajeApi, ReaccionApi } from '../../core/api.models';
+import { ConexionApi, JuegoApi, MedioChatApi, MensajeApi, ReaccionApi } from '../../core/api.models';
+import { avisoDeJuego } from '../../core/juegos';
 import { aplicarReaccion, claveReaccion, unirMedios } from '../../core/chat-extras';
 import { mensajeDeError } from '../../core/errores';
 import { PersonasService } from '../../core/personas.service';
@@ -53,10 +54,9 @@ import { Funciones } from '../../core/funciones.service';
             <button type="button" class="md:hidden btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Volver a la lista" (click)="volver()"><span class="icon">arrow_back</span></button>
             <app-avatar [foto]="personas.de(id)?.photoUrl ?? null" [genero]="personas.de(id)?.profile?.gender ?? null" [nombre]="personas.nombre(id)" [tam]="40" />
             <a [routerLink]="['/personas', id]" class="font-bold text-ink no-underline flex-1 truncate">{{ personas.nombre(id) }}</a>
-            <a routerLink="/planes" class="btn btn-ghost !min-h-10"><span class="icon !text-[20px]">event</span><span class="hidden sm:inline">Proponer un plan</span></a>
+            @if (funciones.activa('games')) { <app-juegos #panelJuegos [otroId]="id" [nombre]="personas.de(id)?.firstName ?? 'tu conexión'" [foto]="personas.de(id)?.photoUrl ?? null" (cambio)="juegos.set($event)" /> }
+            <a routerLink="/planes" class="btn btn-ghost !min-h-10" title="Proponer una salida o un plan de estudio"><span class="icon !text-[20px]">event</span><span class="hidden sm:inline">Proponer un plan</span></a>
           </header>
-
-          @if (funciones.activa('games')) { <app-juegos [otroId]="id" [nombre]="personas.de(id)?.firstName ?? 'tu conexión'" [foto]="personas.de(id)?.photoUrl ?? null" /> }
 
           <div #hilo class="flex-1 overflow-y-auto p-4 space-y-2 bg-canvas" aria-live="polite">
             @if (cargandoConversacion()) {
@@ -79,6 +79,10 @@ import { Funciones } from '../../core/funciones.service';
                 @if (funciones.activa('chat-extras')) {
                   <div class="flex -mt-1" [class.justify-end]="m.senderId === auth.yo()?.id"><app-reacciones objetivo="MESSAGE" [idObjetivo]="m.id" [lista]="reaccionesDe('MESSAGE', m.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" /></div>
                 }
+              } @else if (item.juego; as g) {
+                <div class="flex justify-center">
+                  <button type="button" class="chip cursor-pointer !min-h-8 text-xs" [class.chip-on]="g.status === 'ACTIVE' && g.turnPlayerId === auth.yo()?.id" (click)="abrirJuego(g)"><span class="icon !text-[16px]">sports_esports</span> {{ aviso(g, id) }}</button>
+                </div>
               } @else if (item.medio; as x) {
                 <app-chat-medio [medio]="x" [reacciones]="reaccionesDe('MEDIA', x.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" (actualizado)="medioActualizado($event)" />
               }
@@ -119,11 +123,14 @@ export class Mensajes implements OnInit {
   protected readonly mensajes = signal<MensajeApi[]>([]);
   protected readonly texto = signal('');
   protected readonly medios = signal<MedioChatApi[]>([]);
+  protected readonly juegos = signal<JuegoApi[]>([]);
+  private readonly juegosRef = viewChild<Juegos>('panelJuegos');
   protected readonly reacciones = signal<Record<string, ReaccionApi[]>>({});
   protected readonly linea = computed(() => {
     const items = [
-      ...this.mensajes().map((m) => ({ clave: 'm' + m.id, tiempo: m.sentAt, mensaje: m, medio: null as MedioChatApi | null })),
-      ...this.medios().map((x) => ({ clave: 'x' + x.id, tiempo: x.createdAt, mensaje: null as MensajeApi | null, medio: x })),
+      ...this.mensajes().map((m) => ({ clave: 'm' + m.id, tiempo: m.sentAt, mensaje: m, medio: null as MedioChatApi | null, juego: null as JuegoApi | null })),
+      ...this.medios().map((x) => ({ clave: 'x' + x.id, tiempo: x.createdAt, mensaje: null as MensajeApi | null, medio: x, juego: null as JuegoApi | null })),
+      ...this.juegos().map((g) => ({ clave: 'g' + g.id, tiempo: g.updatedAt, mensaje: null as MensajeApi | null, medio: null as MedioChatApi | null, juego: g })),
     ];
     return items.sort((a, b) => a.tiempo.localeCompare(b.tiempo));
   });
@@ -168,6 +175,14 @@ export class Mensajes implements OnInit {
     });
   }
 
+  protected aviso(g: JuegoApi, otro: number): string {
+    return avisoDeJuego(g, this.auth.yo()?.id ?? 0, this.personas.de(otro)?.firstName ?? 'tu conexión');
+  }
+
+  protected abrirJuego(g: JuegoApi): void {
+    this.juegosRef()?.abrir(g);
+  }
+
   protected reaccionesDe(objetivo: 'MESSAGE' | 'MEDIA', id: number): ReaccionApi[] {
     return this.reacciones()[claveReaccion(objetivo, id)] ?? [];
   }
@@ -207,6 +222,7 @@ export class Mensajes implements OnInit {
     this.seleccionado.set(id);
     this.mensajes.set([]);
     this.medios.set([]);
+    this.juegos.set([]);
     this.reacciones.set({});
     this.cargarExtras(id);
     this.cargandoConversacion.set(true);

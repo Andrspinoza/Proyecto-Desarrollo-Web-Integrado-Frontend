@@ -75,3 +75,29 @@ export function textoCima(juego: JuegoApi, yo: number, otro: string): string {
   if (mio !== null && suyo !== null) return `Tú ${mio} puntos, ${otro} ${suyo} puntos.`;
   return 'Nadie ha subido todavía.';
 }
+
+export function segundosRestantes(plazo: string | null | undefined, ahora: number): number | null {
+  if (!plazo) return null;
+  return Math.max(0, Math.floor((new Date(plazo).getTime() - ahora) / 1000));
+}
+
+export function formatoCuenta(segundos: number): string {
+  const m = Math.floor(segundos / 60);
+  const s = segundos % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export function historial(lista: JuegoApi[], tipo: TipoJuego | null): JuegoApi[] {
+  return lista.filter((j) => tipo === null || j.type === tipo).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export function pendientesDeMi(lista: JuegoApi[], yo: number): number {
+  return lista.filter((j) => j.status === 'ACTIVE' && j.turnPlayerId === yo).length;
+}
+
+export function avisoDeJuego(juego: JuegoApi, yo: number, otro: string): string {
+  const nombre = NOMBRES_JUEGO[juego.type];
+  if (juego.status === 'DRAW') return `${nombre}: empate`;
+  if (juego.status === 'FINISHED') return juego.winnerId === yo ? `${nombre}: ¡ganaste!` : `${nombre}: ganó ${otro}`;
+  return juego.turnPlayerId === yo ? `${nombre}: te toca` : `${nombre}: esperando a ${otro}`;
+}

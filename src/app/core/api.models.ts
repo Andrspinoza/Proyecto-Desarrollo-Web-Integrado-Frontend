@@ -291,6 +291,7 @@ export interface JuegoApi {
   winnerId: number | null;
   legalMoves: string[];
   updatedAt: string;
+  turnDeadline?: string | null;
 }
 
 export type CategoriaMercado = 'BOOK' | 'CALCULATOR' | 'LAB_COAT' | 'ROOM' | 'CLASS';

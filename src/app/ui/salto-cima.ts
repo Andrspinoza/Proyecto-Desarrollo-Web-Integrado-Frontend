@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { Api } from '../core/api.service';
 import { ALTO, ALTO_PLATAFORMA, ANCHO, MotorCima, RADIO, RADIO_BURBUJA } from '../core/salto-cima';
 
 @Component({
@@ -44,7 +45,10 @@ export class SaltoCima implements OnDestroy {
   private readonly alPresionar = (e: KeyboardEvent) => this.teclado(e, true);
   private readonly alSoltar = (e: KeyboardEvent) => this.teclado(e, false);
 
+  private readonly api = inject(Api);
+
   constructor() {
+    effect(() => this.cargarImagen(this.foto()));
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this.alPresionar);
       window.addEventListener('keyup', this.alSoltar);
@@ -62,7 +66,6 @@ export class SaltoCima implements OnDestroy {
     this.puntos.set(0);
     this.termino.set(false);
     this.jugando.set(true);
-    this.cargarImagen();
     this.anterior = performance.now();
     cancelAnimationFrame(this.marco);
     this.marco = requestAnimationFrame((t) => this.cuadro(t));
@@ -90,12 +93,17 @@ export class SaltoCima implements OnDestroy {
     this.teclas = abajo ? (izquierda ? -1 : 1) : 0;
   }
 
-  private cargarImagen(): void {
-    const url = this.foto();
-    if (!url || this.imagen !== null) return;
-    const imagen = new Image();
-    imagen.src = url;
-    imagen.onload = () => (this.imagen = imagen);
+  private cargarImagen(url: string | null): void {
+    this.imagen = null;
+    if (!url) return;
+    this.api.miniatura(url).subscribe({
+      next: (blob) => {
+        const imagen = new Image();
+        imagen.onload = () => (this.imagen = imagen);
+        imagen.src = URL.createObjectURL(blob);
+      },
+      error: () => (this.imagen = null),
+    });
   }
 
   private cuadro(ahora: number): void {
