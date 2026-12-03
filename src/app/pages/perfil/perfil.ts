@@ -13,6 +13,7 @@ import { metaUniversidad } from '../../core/universidades';
 import { Avatar } from '../../ui/avatar';
 import { Historia } from '../../ui/historia';
 import { FotoSelector } from '../../ui/foto-selector';
+import { GaleriaEditor } from '../../ui/galeria-editor';
 import { CamposAcademicos, CamposGustos, CamposPersonales, CamposSobreTi } from '../../ui/perfil-campos';
 import { UniBadge } from '../../ui/uni-badge';
 import { Visitantes } from '../../ui/visitantes';
@@ -22,7 +23,7 @@ import { Funciones } from '../../core/funciones.service';
 @Component({
   selector: 'app-perfil',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Avatar, Historia, FotoSelector, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge, Visitantes, EliminarCuenta],
+  imports: [Avatar, Historia, FotoSelector, GaleriaEditor, CamposPersonales, CamposAcademicos, CamposGustos, CamposSobreTi, UniBadge, Visitantes, EliminarCuenta],
   template: `
     <div class="max-w-3xl mx-auto space-y-5">
       <section class="card overflow-hidden">
@@ -48,6 +49,11 @@ import { Funciones } from '../../core/funciones.service';
       <section class="card p-5 sm:p-7">
         <h2 class="font-display text-xl font-bold m-0 mb-4">Foto de perfil</h2>
         <app-foto-selector [fotoActual]="auth.yo()?.photoUrl ?? null" [genero]="estado.genero()" [nombre]="auth.nombre()" (elegida)="foto.set($event); quitar.set(false)" (quitada)="foto.set(null); quitar.set(true)" />
+      </section>
+
+      <section class="card p-5 sm:p-7">
+        <h2 class="font-display text-xl font-bold m-0 mb-1">Más fotos</h2>
+        <app-galeria-editor [iniciales]="auth.yo()?.galleryUrls ?? []" />
       </section>
 
       <section class="card p-5 sm:p-7"><h2 class="font-display text-xl font-bold m-0 mb-4">Sobre ti</h2><app-campos-personales [estado]="estado" /></section>
