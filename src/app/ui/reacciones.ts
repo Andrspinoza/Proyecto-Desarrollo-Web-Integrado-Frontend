@@ -13,7 +13,7 @@ import { mensajeDeError } from '../core/errores';
       @for (g of grupos(); track g.clave) {
         <button type="button" class="chip !min-h-7 !px-2 cursor-pointer" [class.chip-on]="miReaccion() === g.clave" (click)="reaccionar(g.clave)">{{ g.simbolo }} {{ g.cantidad }}</button>
       }
-      <button type="button" class="border-0 bg-transparent cursor-pointer text-muted p-0.5" aria-label="Reaccionar" (click)="abierto.set(!abierto())"><span class="icon !text-[18px]">add_reaction</span></button>
+      <button type="button" class="border-0 bg-transparent cursor-pointer text-muted p-0.5" aria-label="Reaccionar" title="Reaccionar" (click)="abierto.set(!abierto())"><span class="icon !text-[18px]">add_reaction</span></button>
       @if (abierto()) {
         <span class="flex gap-1 bg-surface border border-line rounded-full px-2 py-1 shadow-md">
           @for (r of opciones; track r.clave) {

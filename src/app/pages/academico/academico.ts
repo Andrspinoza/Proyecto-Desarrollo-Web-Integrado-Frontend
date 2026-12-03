@@ -46,7 +46,7 @@ type Pestana = 'material' | 'profesores';
                 <div class="flex gap-2 mt-3 pt-3 border-t border-line mt-auto">
                   <button type="button" class="btn btn-primary !min-h-9 flex-1" (click)="descargar(m)"><span class="icon !text-[18px]">download</span> Descargar</button>
                   @if (m.mine) { <button type="button" class="btn btn-ghost !min-h-9" (click)="retirar(m)">Retirar</button> }
-                  @else { <button type="button" class="btn btn-ghost !min-h-9" aria-label="Reportar" (click)="reportando.set({ tipo: 'MATERIAL', id: m.id })"><span class="icon !text-[18px]">flag</span></button> }
+                  @else { <button type="button" class="btn btn-ghost !min-h-9" aria-label="Reportar" title="Reportar" (click)="reportando.set({ tipo: 'MATERIAL', id: m.id })"><span class="icon !text-[18px]">flag</span></button> }
                 </div>
               </li>
             }

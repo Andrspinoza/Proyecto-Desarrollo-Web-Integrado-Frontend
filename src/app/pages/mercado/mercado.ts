@@ -31,7 +31,7 @@ import { Modal } from '../../ui/modal';
       @if (!mias()) {
         <form class="flex gap-2 mb-3" (submit)="buscar($event)">
           <input class="field flex-1" type="search" name="q" placeholder="Buscar en el mercado" aria-label="Buscar" [value]="texto()" (input)="texto.set($any($event.target).value)" />
-          <button type="submit" class="btn btn-ghost" aria-label="Buscar"><span class="icon">search</span></button>
+          <button type="submit" class="btn btn-ghost" aria-label="Buscar" title="Buscar"><span class="icon">search</span></button>
         </form>
         <div class="flex flex-wrap gap-2 mb-4">
           <button type="button" class="chip cursor-pointer" [class.chip-on]="categoria() === null" (click)="elegirCategoria(null)">Todo</button>
@@ -68,7 +68,7 @@ import { Modal } from '../../ui/modal';
                   }
                 } @else {
                   <a [routerLink]="['/personas', p.sellerId]" class="btn btn-primary !min-h-9 flex-1" (click)="contactar(p)">Contactar a {{ p.sellerName }}</a>
-                  <button type="button" class="btn btn-ghost !min-h-9" aria-label="Reportar" (click)="reportando.set(p)"><span class="icon !text-[20px]">flag</span></button>
+                  <button type="button" class="btn btn-ghost !min-h-9" aria-label="Reportar" title="Reportar" (click)="reportando.set(p)"><span class="icon !text-[20px]">flag</span></button>
                 }
               </div>
             </li>

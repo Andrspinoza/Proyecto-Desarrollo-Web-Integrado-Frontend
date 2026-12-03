@@ -94,7 +94,7 @@ interface PerfilEjemplo {
             </div>
 
             <div class="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-2" role="group" aria-label="Perfiles de ejemplo">
-              <button type="button" class="w-8 h-8 rounded-full grid place-items-center text-muted hover:bg-surface hover:text-brand" (click)="anterior()" aria-label="Perfil anterior">
+              <button type="button" class="w-8 h-8 rounded-full grid place-items-center text-muted hover:bg-surface hover:text-brand" (click)="anterior()" aria-label="Perfil anterior" title="Perfil anterior">
                 <span class="icon">chevron_left</span>
               </button>
               @for (p of perfiles; track p.nombre; let i = $index) {
@@ -109,7 +109,7 @@ interface PerfilEjemplo {
                   [attr.aria-label]="'Ver a ' + p.nombre"
                 ></button>
               }
-              <button type="button" class="w-8 h-8 rounded-full grid place-items-center text-muted hover:bg-surface hover:text-brand" (click)="siguiente()" aria-label="Perfil siguiente">
+              <button type="button" class="w-8 h-8 rounded-full grid place-items-center text-muted hover:bg-surface hover:text-brand" (click)="siguiente()" aria-label="Perfil siguiente" title="Perfil siguiente">
                 <span class="icon">chevron_right</span>
               </button>
             </div>
