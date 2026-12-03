@@ -283,6 +283,16 @@ export class Api {
     return this.http.post<PublicacionMercadoApi>(`${this.base}/listings`, datos);
   }
 
+  subirFotoPublicacion(id: number, archivo: Blob): Observable<{ photoUrl: string }> {
+    const formulario = new FormData();
+    formulario.append('file', archivo, 'foto.jpg');
+    return this.http.post<{ photoUrl: string }>(`${this.base}/listings/${id}/photos`, formulario);
+  }
+
+  quitarFotoPublicacion(id: number, clave: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/listings/${id}/photos/${encodeURIComponent(clave)}`);
+  }
+
   marcarVendida(id: number): Observable<PublicacionMercadoApi> {
     return this.http.patch<PublicacionMercadoApi>(`${this.base}/listings/${id}/sold`, {});
   }

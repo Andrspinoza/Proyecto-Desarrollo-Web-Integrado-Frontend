@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, lastValueFrom } from 'rxjs';
 import { CategoriaMercado, MotivoReporte, PublicacionMercadoApi } from '../../core/api.models';
 import { Api } from '../../core/api.service';
 import { AnaliticaService } from '../../core/analitica';
@@ -8,11 +8,13 @@ import { Avisos } from '../../core/avisos.service';
 import { mensajeDeError } from '../../core/errores';
 import { CATEGORIAS, MOTIVOS, centimosDe, formatoPrecio, sinHashtags, sugerirCategoria, textoCategoria, textoEstado, unirHashtags } from '../../core/mercado';
 import { Modal } from '../../ui/modal';
+import { CarruselFotos } from '../../ui/carrusel-fotos';
+import { reducirImagen } from '../../core/momentos';
 
 @Component({
   selector: 'app-mercado',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Modal],
+  imports: [RouterLink, Modal, CarruselFotos],
   template: `
     <div class="max-w-4xl mx-auto">
       <div class="flex items-start justify-between gap-3 mb-4">
@@ -48,6 +50,16 @@ import { Modal } from '../../ui/modal';
         <ul class="list-none p-0 m-0 grid sm:grid-cols-2 gap-4">
           @for (p of lista(); track p.id) {
             <li class="card p-4 flex flex-col rise">
+              @if (p.photoUrls?.length) {
+                <div class="mb-3 overflow-hidden rounded-xl"><app-carrusel-fotos [fotos]="p.photoUrls ?? []" [nombre]="p.title" /></div>
+                @if (p.mine) {
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    @for (foto of p.photoUrls; track foto; let i = $index) {
+                      <button type="button" class="btn btn-ghost !min-h-9" [disabled]="ocupado()" (click)="quitarFoto(p, foto)">Quitar foto {{ i + 1 }}</button>
+                    }
+                  </div>
+                }
+              }
               <div class="flex items-start justify-between gap-2">
                 <h2 class="font-display text-lg font-bold m-0 leading-snug break-words">{{ p.title }}</h2>
                 <span class="chip shrink-0">{{ categoriaTexto(p.category) }}</span>
@@ -92,6 +104,10 @@ import { Modal } from '../../ui/modal';
             </div>
           </div>
           <input class="field" name="precio" inputmode="decimal" placeholder="Precio en soles (0 si lo conversan)" aria-label="Precio" [value]="precio_()" (input)="precio_.set($any($event.target).value)" />
+          <label class="text-sm font-bold">Fotos (hasta 4)
+            <input class="field mt-1" type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="seleccionarFotos($event)" />
+          </label>
+          @if (fotos().length) { <p class="text-xs text-muted m-0">{{ fotos().length }} foto(s) seleccionada(s).</p> }
           @if (error()) { <p class="error-text m-0">{{ error() }}</p> }
           <p class="text-xs text-muted m-0">No se permiten tesis o exámenes hechos, drogas, armas, apuestas ni contenido sexual. Con tres reportes la publicación se oculta.</p>
           <button type="submit" class="btn btn-primary" [disabled]="ocupado()">Publicar</button>
@@ -132,6 +148,7 @@ export class Mercado implements OnInit {
   protected readonly hashtags = signal('');
   protected readonly descripcion = signal('');
   protected readonly precio_ = signal('');
+  protected readonly fotos = signal<File[]>([]);
   protected readonly error = signal('');
   protected readonly reportando = signal<PublicacionMercadoApi | null>(null);
   protected readonly motivo = signal<MotivoReporte>('SCAM');
@@ -195,7 +212,25 @@ export class Mercado implements OnInit {
     this.analitica.capturar('mercado_contacto', { categoria: p.category });
   }
 
-  protected publicar(evento: Event): void {
+  protected seleccionarFotos(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const archivos = Array.from(campo.files ?? []);
+    if (archivos.length > 4) {
+      this.error.set('Elige hasta 4 fotos.');
+      campo.value = '';
+      this.fotos.set([]);
+      return;
+    }
+    this.error.set('');
+    this.fotos.set(archivos);
+  }
+
+  protected quitarFoto(p: PublicacionMercadoApi, url: string): void {
+    const clave = url.split('/').pop();
+    if (clave) this.accion(this.api.quitarFotoPublicacion(p.id, clave), 'Foto eliminada.');
+  }
+
+  protected async publicar(evento: Event): Promise<void> {
     evento.preventDefault();
     const centimos = this.precio_().trim() === '' ? 0 : centimosDe(this.precio_());
     if (centimos === null) {
@@ -211,8 +246,22 @@ export class Mercado implements OnInit {
     const descripcion = [this.descripcion().trim(), tags].filter((t) => t !== '').join('\n\n');
     this.error.set('');
     this.ocupado.set(true);
+    let fotos: Blob[];
+    try {
+      fotos = await Promise.all(this.fotos().map((f) => reducirImagen(f)));
+      if (fotos.some((f) => f.size > 1_048_576)) throw new Error('size');
+    } catch {
+      this.ocupado.set(false);
+      this.error.set('No pudimos procesar las fotos. Prueba con imágenes JPEG, PNG o WebP más pequeñas.');
+      return;
+    }
     this.api.publicarEnMercado({ category: categoria, title: this.titulo(), description: descripcion, priceCents: centimos }).subscribe({
-      next: () => {
+      next: async (publicacion) => {
+        let fallidas = 0;
+        for (const foto of fotos) {
+          try { await lastValueFrom(this.api.subirFotoPublicacion(publicacion.id, foto)); }
+          catch { fallidas++; }
+        }
         this.ocupado.set(false);
         this.publicando.set(false);
         this.titulo.set('');
@@ -221,7 +270,9 @@ export class Mercado implements OnInit {
         this.tipoAMano = false;
         this.descripcion.set('');
         this.precio_.set('');
-        this.avisos.ok('Publicación creada.');
+        this.fotos.set([]);
+        if (fallidas) this.avisos.error(`Publicación creada, pero no se subieron ${fallidas} foto(s).`);
+        else this.avisos.ok('Publicación creada.');
         this.verMias(true);
       },
       error: (e: unknown) => {
