@@ -51,18 +51,21 @@ describe('juegos', () => {
   });
 
   it('dice de quién es el turno y quién ganó', () => {
-    expect(textoEstado(juego({ turnPlayerId: 1 }), 1, 'Ana')).toBe('Te toca');
-    expect(textoEstado(juego({ turnPlayerId: 2 }), 1, 'Ana')).toBe('Esperando a Ana');
-    expect(textoEstado(juego({ status: 'FINISHED', winnerId: 2 }), 1, 'Ana')).toBe('Ganó Ana');
-    expect(textoEstado(juego({ status: 'FINISHED', winnerId: 1 }), 1, 'Ana')).toBe('¡Ganaste!');
-    expect(textoEstado(juego({ status: 'DRAW' }), 1, 'Ana')).toBe('Empate');
+    expect(textoEstado(juego({ type: 'TIC_TAC_TOE', turnPlayerId: 1 }), 1, 'Ana')).toBe('Te toca');
+    expect(textoEstado(juego({ type: 'TIC_TAC_TOE', turnPlayerId: 2 }), 1, 'Ana')).toBe('Esperando a Ana');
+    expect(textoEstado(juego({ type: 'TIC_TAC_TOE', status: 'FINISHED', winnerId: 2 }), 1, 'Ana')).toBe('Ganó Ana');
+    expect(textoEstado(juego({ type: 'TIC_TAC_TOE', status: 'FINISHED', winnerId: 1 }), 1, 'Ana')).toBe('¡Ganaste!');
+    expect(textoEstado(juego({ type: 'TIC_TAC_TOE', status: 'DRAW' }), 1, 'Ana')).toBe('Empate');
   });
 
   it('el chat muestra «te hizo llegar hasta la cima con N puntos»', () => {
     const mensaje = textoCima(juego({ state: '1200:-', turnPlayerId: 2 }), 2, 'Ana');
     expect(mensaje).toContain('Ana te hizo llegar hasta la cima con 1200 puntos');
     expect(textoCima(juego({ state: '1200:-', turnPlayerId: 2 }), 1, 'Ana')).toContain('Llegaste a 1200');
-    expect(textoCima(juego({ state: '800:1300', status: 'FINISHED' }), 1, 'Ana')).toBe('Tú 800 puntos, Ana 1300 puntos.');
+    expect(textoCima(juego({ state: '800:1300', status: 'FINISHED' }), 1, 'Ana')).toBe('Ana te hizo llegar hasta la cima con 1300 puntos y tú a Ana con 800.');
+    expect(textoEstado(juego({ state: '800:1300', status: 'FINISHED', winnerId: 2 }), 1, 'Ana')).toBe('Ana te hizo saltar 1300 veces; tú, 800');
+    expect(avisoDeJuego(juego({ state: '-:950', turnPlayerId: 1 }), 1, 'Ana')).toBe('Salto a la cima: Ana te hizo saltar 950 veces');
+    expect(avisoDeJuego(juego({ state: '700:-', turnPlayerId: 2 }), 1, 'Ana')).toBe('Salto a la cima: Hiciste saltar a Ana 700 veces');
   });
 });
 
