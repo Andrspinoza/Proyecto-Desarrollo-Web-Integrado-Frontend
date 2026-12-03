@@ -1,3 +1,4 @@
+import { ReclamoApi, ReclamoRegistrado } from './reclamaciones';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, of, throwError } from 'rxjs';
@@ -57,6 +58,10 @@ import {
 export class Api {
   private readonly http = inject(HttpClient);
   private readonly base = environment.apiUrl;
+
+  registrarReclamo(hoja: ReclamoApi): Observable<ReclamoRegistrado> {
+    return this.http.post<ReclamoRegistrado>(`${this.base}/complaints`, hoja);
+  }
 
   universidades(): Observable<Universidad[]> {
     return this.http.get<Universidad[]>(`${this.base}/universities`);
