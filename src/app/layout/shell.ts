@@ -17,6 +17,8 @@ import { Avatar } from '../ui/avatar';
 import { UniBadge } from '../ui/uni-badge';
 import { TemaToggle } from '../ui/tema-toggle';
 import { Logo } from '../ui/logo';
+import { RecientesBusqueda } from '../ui/recientes-busqueda';
+import { BusquedasRecientes } from '../core/busquedas-recientes';
 
 interface Enlace {
   ruta: string;
@@ -27,7 +29,7 @@ interface Enlace {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo, RecientesBusqueda],
   template: `
     <header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-md border-b border-line">
       <div class="h-14 lg:h-16 max-w-[1200px] mx-auto px-3 lg:px-6 flex items-center gap-2 lg:gap-6">
@@ -41,12 +43,12 @@ interface Enlace {
 
         <form class="hidden md:flex flex-1 min-w-[240px] max-w-md relative" role="search" (submit)="buscar($event)">
           <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-muted !text-[20px]">search</span>
-          <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="alEscribir($any($event.target).value)" (focus)="sugerenciasAbiertas.set(true)" (blur)="cerrarSugerencias()" autocomplete="off" aria-label="Buscar estudiantes" />
+          <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="alEscribir($any($event.target).value)" (focus)="recientes.cargar(); sugerenciasAbiertas.set(true)" (blur)="cerrarSugerencias()" autocomplete="off" aria-label="Buscar estudiantes" />
           @if (sugerenciasAbiertas() && sugerencias().length > 0) {
             <ul class="absolute top-full left-0 right-0 mt-2 list-none p-1 m-0 card shadow-lg z-50">
               @for (r of sugerencias(); track r.id) {
                 <li>
-                  <a [routerLink]="['/personas', r.id]" (mousedown)="$event.preventDefault()" (click)="elegirSugerencia()" class="flex items-center gap-3 px-3 py-2 rounded-xl no-underline text-ink hover:bg-subtle">
+                  <a [routerLink]="['/personas', r.id]" (mousedown)="$event.preventDefault()" (click)="elegirSugerencia(r)" class="flex items-center gap-3 px-3 py-2 rounded-xl no-underline text-ink hover:bg-subtle">
                     <app-avatar [foto]="personas.de(r.id)?.photoUrl ?? null" [genero]="personas.de(r.id)?.profile?.gender ?? null" [nombre]="r.firstName" [tam]="32" />
                     <span class="font-bold truncate">{{ r.firstName }} {{ r.lastName }}</span>
                   </a>
@@ -54,6 +56,10 @@ interface Enlace {
               }
               <li><button type="submit" class="w-full text-left px-3 py-2 rounded-xl border-0 bg-transparent text-brand font-bold cursor-pointer hover:bg-subtle" (mousedown)="$event.preventDefault()">Ver todos los resultados</button></li>
             </ul>
+          } @else if (sugerenciasAbiertas() && texto().trim().length < 2 && recientes.lista().length > 0) {
+            <div class="absolute top-full left-0 right-0 mt-2 p-1 card shadow-lg z-50" (mousedown)="$event.preventDefault()">
+              <app-recientes-busqueda (elegido)="cerrarRecientes()" />
+            </div>
           }
         </form>
 
@@ -91,7 +97,7 @@ interface Enlace {
             <ul class="absolute top-full left-3 right-3 mt-1 list-none p-1 m-0 card shadow-lg z-50">
               @for (r of sugerencias(); track r.id) {
                 <li>
-                  <a [routerLink]="['/personas', r.id]" (click)="elegirSugerencia(); busquedaMovil.set(false)" class="flex items-center gap-3 px-3 py-2 rounded-xl no-underline text-ink hover:bg-subtle">
+                  <a [routerLink]="['/personas', r.id]" (click)="elegirSugerencia(r); busquedaMovil.set(false)" class="flex items-center gap-3 px-3 py-2 rounded-xl no-underline text-ink hover:bg-subtle">
                     <app-avatar [foto]="personas.de(r.id)?.photoUrl ?? null" [genero]="personas.de(r.id)?.profile?.gender ?? null" [nombre]="r.firstName" [tam]="32" />
                     <span class="font-bold truncate">{{ r.firstName }} {{ r.lastName }}</span>
                   </a>
@@ -99,6 +105,10 @@ interface Enlace {
               }
               <li><button type="submit" class="w-full text-left px-3 py-2 rounded-xl border-0 bg-transparent text-brand font-bold cursor-pointer hover:bg-subtle">Ver todos los resultados</button></li>
             </ul>
+          } @else if (texto().trim().length < 2 && recientes.lista().length > 0) {
+            <div class="absolute top-full left-3 right-3 mt-1 p-1 card shadow-lg z-50">
+              <app-recientes-busqueda (elegido)="cerrarRecientes(); busquedaMovil.set(false)" />
+            </div>
           }
         </form>
       }
@@ -207,6 +217,7 @@ export class Shell implements OnInit {
   protected readonly busquedaMovil = signal(false);
   protected readonly texto = signal('');
   protected readonly sugerencias = signal<ResumenEstudiante[]>([]);
+  protected readonly recientes = inject(BusquedasRecientes);
   protected readonly sugerenciasAbiertas = signal(false);
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   protected readonly pendientes = signal(0);
@@ -297,6 +308,7 @@ export class Shell implements OnInit {
   }
 
   protected alternarBusquedaMovil(): void {
+    this.recientes.cargar();
     this.busquedaMovil.update((v) => !v);
     if (!this.busquedaMovil()) this.sugerencias.set([]);
   }
@@ -305,7 +317,13 @@ export class Shell implements OnInit {
     setTimeout(() => this.sugerenciasAbiertas.set(false), 150);
   }
 
-  protected elegirSugerencia(): void {
+  protected cerrarRecientes(): void {
+    this.sugerenciasAbiertas.set(false);
+    this.texto.set('');
+  }
+
+  protected elegirSugerencia(r: ResumenEstudiante): void {
+    this.recientes.agregar({ tipo: 'persona', id: r.id, nombre: `${r.firstName} ${r.lastName}`.trim() });
     this.sugerenciasAbiertas.set(false);
     this.sugerencias.set([]);
     this.texto.set('');
@@ -316,6 +334,7 @@ export class Shell implements OnInit {
     this.busquedaMovil.set(false);
     this.sugerenciasAbiertas.set(false);
     const q = this.texto().trim();
+    if (q) this.recientes.agregar({ tipo: 'texto', texto: q });
     void this.router.navigate(['/descubrir'], { queryParams: q ? { q } : {} });
   }
 
