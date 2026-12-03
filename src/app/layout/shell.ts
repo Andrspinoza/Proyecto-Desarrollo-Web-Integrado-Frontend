@@ -161,7 +161,7 @@ interface Enlace {
           </div>
         }
         <router-outlet />
-        <app-pie />
+        @if (!enMensajes()) { <app-pie /> }
       </div>
     </main>
 
@@ -234,7 +234,7 @@ export class Shell implements OnInit {
   protected readonly pendientes = signal(0);
   protected readonly sinLeer = signal(0);
   protected readonly avisosSinLeer = signal(0);
-  protected readonly enMensajes = signal(false);
+  protected readonly enMensajes = signal(this.router.url.split('?')[0].startsWith('/mensajes'));
 
   protected readonly enlaces: Enlace[] = [
     { ruta: '/descubrir', texto: 'Descubrir', icono: 'explore' },
