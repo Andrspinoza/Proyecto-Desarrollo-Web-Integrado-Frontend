@@ -85,7 +85,7 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           </ul>
 
           <h2>7. Lo que publicas</h2>
-          <p>Lo que publicas sigue siendo tuyo. Nos das permiso, sin costo y mientras esté publicado, para guardarlo y mostrarlo dentro de ¿Qué sale? a quien corresponda. Eres responsable de tener los derechos sobre lo que subes: no subas fotos de otras personas sin su permiso ni material académico que no puedas compartir. Si alguien publica algo tuyo sin permiso, escríbenos y lo retiramos. Algunas cosas se borran solas: los momentos a las 24 horas y las fotos de una sola vista al abrirse.</p>
+          <p>Lo que publicas sigue siendo tuyo. Nos das permiso, sin costo y mientras esté publicado, para guardarlo y mostrarlo dentro de ¿Qué sale? a quien corresponda. Eres responsable de tener los derechos sobre lo que subes: no subas fotos de otras personas sin su permiso ni material académico que no puedas compartir. Si alguien publica algo tuyo sin permiso, escríbenos y lo retiramos. Algunas cosas se borran solas: las historias a las 24 horas y las fotos de una sola vista al abrirse.</p>
 
           <h2>8. Funciones especiales</h2>
           <ul>
@@ -141,7 +141,7 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           <ul>
             <li><strong>Cuenta:</strong> correo institucional, nombres, universidad, fecha de nacimiento y contraseña cifrada (nadie puede leerla, ni nosotros).</li>
             <li><strong>Perfil:</strong> fotos, carrera, ciclo, sede, género, preferencia, intereses, habilidades y descripción. Tú eliges si es público o solo para tus conexiones.</li>
-            <li><strong>Actividad:</strong> conexiones, mensajes, notas de voz, fotos del chat, reacciones, comunidades, meetups, momentos, publicaciones del mercado, confesiones, reseñas, material académico, bloqueos, reportes y visitas a perfiles.</li>
+            <li><strong>Actividad:</strong> conexiones, mensajes, notas de voz, fotos del chat, reacciones, comunidades, meetups, historias, publicaciones del mercado, confesiones, reseñas, material académico, bloqueos, reportes y visitas a perfiles.</li>
             <li><strong>Pagos:</strong> plan, monto y fecha. Los datos de tu tarjeta o Yape los maneja Culqi; nosotros no los vemos.</li>
             <li><strong>Uso de la app:</strong> qué funciones se usan, con PostHog, sin grabar tu pantalla ni lo que escribes.</li>
             <li><strong>Técnicos:</strong> tu dirección IP para frenar ataques y una sesión guardada en tu navegador que vence en una hora.</li>
@@ -175,13 +175,13 @@ export const CORREO_CONTACTO = 'contacto@que-sale.me';
           <h2>7. Cuánto tiempo los guardamos</h2>
           <ul>
             <li>Mientras tengas tu cuenta.</li>
-            <li>Los momentos, 24 horas. Las fotos de una sola vista, hasta que se abren.</li>
+            <li>Las historias, 24 horas. Las fotos de una sola vista, hasta que se abren.</li>
             <li>Los registros de pago se conservan aunque elimines tu cuenta, por obligaciones tributarias y contables.</li>
             <li>Las copias de seguridad se renuevan; lo borrado puede seguir en ellas algunos días hasta que se reemplazan.</li>
           </ul>
 
           <h2>8. Eliminar tu cuenta</h2>
-          <p>Desde Mi perfil. Tu cuenta se desactiva al instante, tu perfil deja de verse y todo se borra a los 30 días, o de inmediato si confirmas con el código que te enviamos. Se borran tus fotos, perfil, mensajes y chats, conexiones, bloqueos, momentos, juegos, publicaciones del mercado, confesiones, reseñas, material, reportes, visitas, participaciones y las comunidades y meetups que creaste. Tu registro queda como «Usuario eliminado», sin tu nombre ni tu correo, y tu correo queda libre para volver a registrarte.</p>
+          <p>Desde Mi perfil. Tu cuenta se desactiva al instante, tu perfil deja de verse y todo se borra a los 30 días, o de inmediato si confirmas con el código que te enviamos. Se borran tus fotos, perfil, mensajes y chats, conexiones, bloqueos, historias, juegos, publicaciones del mercado, confesiones, reseñas, material, reportes, visitas, participaciones y las comunidades y meetups que creaste. Tu registro queda como «Usuario eliminado», sin tu nombre ni tu correo, y tu correo queda libre para volver a registrarte.</p>
 
           <h2>9. Tus derechos</h2>
           <p>Tienes derecho a saber qué datos tenemos (información y acceso), a corregirlos (rectificación), a pedir que los borremos (cancelación) y a oponerte a un uso (oposición). Muchas cosas puedes hacerlas tú mismo desde la app. Para lo demás, escríbenos desde tu correo institucional indicando qué derecho quieres ejercer. Respondemos en estos plazos:</p>

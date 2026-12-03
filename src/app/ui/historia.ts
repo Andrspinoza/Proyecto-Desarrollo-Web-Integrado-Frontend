@@ -19,18 +19,18 @@ import { Modal } from './modal';
       @if (estado() === 'ninguna') {
         <app-avatar [foto]="foto()" [genero]="genero()" [nombre]="nombre()" [tam]="tam()" />
       } @else {
-        <button type="button" class="p-[3px] rounded-full border-0 cursor-pointer" [class]="estado() === 'nueva' ? 'bg-[linear-gradient(135deg,#f5894d,#b84100)]' : 'bg-line'" [attr.aria-label]="'Ver momentos de ' + nombre()" (click)="abrir()">
+        <button type="button" class="p-[3px] rounded-full border-0 cursor-pointer" [class]="estado() === 'nueva' ? 'bg-[linear-gradient(135deg,#f5894d,#b84100)]' : 'bg-line'" [attr.aria-label]="'Ver historias de ' + nombre()" (click)="abrir()">
           <span class="block rounded-full ring-[3px] ring-surface bg-surface"><app-avatar [foto]="foto()" [genero]="genero()" [nombre]="nombre()" [tam]="tam()" /></span>
         </button>
       }
     </span>
 
     @if (viendo(); as m) {
-      <app-modal [titulo]="'Momento de ' + m.authorName" (cerrar)="cerrar()">
+      <app-modal [titulo]="'Historia de ' + m.authorName" (cerrar)="cerrar()">
         <div class="flex flex-col gap-3">
           <div class="rounded-2xl overflow-hidden bg-subtle min-h-48 flex items-center justify-center">
             @if (m.photoUrl) {
-              @if (imagen()) { <img [src]="imagen()" [alt]="'Momento de ' + m.authorName" class="w-full max-h-[60dvh] object-contain" /> }
+              @if (imagen()) { <img [src]="imagen()" [alt]="'Historia de ' + m.authorName" class="w-full max-h-[60dvh] object-contain" /> }
               @else { <span class="text-muted p-8">Cargando…</span> }
             } @else {
               <p class="m-0 p-8 text-center font-display text-2xl font-bold leading-snug break-words">{{ m.text }}</p>
@@ -66,7 +66,7 @@ import { Modal } from './modal';
     }
 
     @if (componiendo()) {
-      <app-modal titulo="Nuevo momento" (cerrar)="componiendo.set(false)">
+      <app-modal titulo="Nueva historia" (cerrar)="componiendo.set(false)">
         <div class="flex flex-col gap-3">
           <textarea class="field" rows="3" [maxLength]="maxTexto" placeholder="¿Qué está pasando?" [value]="texto()" (input)="texto.set($any($event.target).value)" aria-label="Texto del momento"></textarea>
           <p class="m-0 text-xs text-muted text-right">{{ texto().length }}/{{ maxTexto }}</p>
@@ -164,7 +164,7 @@ export class Historia {
   protected borrar(m: MomentoApi): void {
     this.momentos.borrar(m.id).subscribe({
       next: () => {
-        this.avisos.ok('Momento borrado.');
+        this.avisos.ok('Historia borrada.');
         this.indice.set(0);
         if (this.propios().length === 0) this.abierto.set(false);
       },
@@ -200,7 +200,7 @@ export class Historia {
         this.texto.set('');
         this.fotoMomento.set(null);
         this.vistaFoto.set(null);
-        this.avisos.ok('Momento publicado por 24 horas.');
+        this.avisos.ok('Historia publicada por 24 horas.');
       },
       error: (e: unknown) => {
         this.publicando.set(false);
