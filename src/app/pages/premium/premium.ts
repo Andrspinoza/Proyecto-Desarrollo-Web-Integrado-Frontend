@@ -12,6 +12,12 @@ export function limite(n: number, unidad: string): string {
   return n < 0 ? `${unidad} sin límite` : `${n} ${unidad}`;
 }
 
+export const AYUDA_PLANES: Record<PlanId, string> = {
+  FREE: "Para empezar: 5 solicitudes cada 48 h a tu universidad y 2 a otras.",
+  CAMPUS: "Sin límite de solicitudes y ves quién vio tu perfil. Puedes pagar 30 días o suscribirte cada mes.",
+  CAMPUS_PRO: "Todo lo de Campus y más beneficios que iremos sumando.",
+};
+
 const NOMBRES: Record<PlanId, string> = { FREE: 'Gratis', CAMPUS: 'Campus', CAMPUS_PRO: 'Campus Pro' };
 
 export function beneficiosDe(plan: PlanApi): string[] {
@@ -48,7 +54,7 @@ export function beneficiosDe(plan: PlanApi): string[] {
               @else { hasta el {{ a.endsAt | date: 'd MMM y' }}. }
             </p>
             @if (a.autoRenew) {
-              <button type="button" class="btn btn-ghost !min-h-10" [disabled]="ocupado()" (click)="cancelar()">Cancelar renovación</button>
+              <button type="button" class="btn btn-ghost !min-h-10" [disabled]="ocupado()" (click)="cancelar()" title="Tu plan sigue activo hasta la fecha de fin y luego no se cobra otra vez">Cancelar renovación</button>
             }
           </div>
         }
@@ -59,7 +65,8 @@ export function beneficiosDe(plan: PlanApi): string[] {
           <div class="card p-5 flex flex-col" [class.ring-2]="esActual(p.plan)" [class.ring-brand]="esActual(p.plan)">
             @if (esActual(p.plan)) { <span class="chip chip-on self-start !text-xs mb-2">Plan actual</span> }
             @else if (p.plan === 'CAMPUS') { <span class="chip self-start !text-xs mb-2">El más elegido</span> }
-            <h2 class="font-display text-xl font-bold m-0">{{ nombre(p.plan) }}</h2>
+            <h2 class="font-display text-xl font-bold m-0 flex items-center gap-1">{{ nombre(p.plan) }} <span class="icon !text-[18px] text-muted cursor-help" tabindex="0" [title]="ayuda(p.plan)" [attr.aria-label]="ayuda(p.plan)">info</span></h2>
+            <p class="text-xs text-muted m-0 mt-1">{{ ayuda(p.plan) }}</p>
             @if (p.plan !== 'FREE' && p.available === false) {
               <p class="m-0 mt-1"><span class="font-display text-3xl font-extrabold text-muted">Muy pronto</span></p>
             } @else {
@@ -76,16 +83,16 @@ export function beneficiosDe(plan: PlanApi): string[] {
               } @else if (esActual(p.plan)) {
                 <span class="btn btn-ghost pointer-events-none">Plan actual</span>
                 @if (p.plan !== 'FREE' && !actual()?.autoRenew && pagos()?.enabled) {
-                  <button type="button" class="btn btn-ghost" [disabled]="ocupado()" (click)="pagar(p)">Sumar 30 días por S/ {{ p.monthlyPrice.toFixed(2) }}</button>
+                  <button type="button" class="btn btn-ghost" [disabled]="ocupado()" (click)="pagar(p)" title="Pago único: suma 30 días a tu plan actual, sin renovación automática">Sumar 30 días por S/ {{ p.monthlyPrice.toFixed(2) }}</button>
                 }
               } @else if (p.plan === 'FREE') {
                 <span class="btn btn-ghost pointer-events-none">Plan gratuito</span>
               } @else if (!hayPlanPago()) {
                 @if (pagos()?.enabled) {
-                  <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="abrirSuscripcion()"><span class="icon">autorenew</span>Suscribirme · S/ {{ p.monthlyPrice.toFixed(2) }} al mes</button>
-                  <button type="button" class="btn btn-ghost" [disabled]="ocupado()" (click)="pagar(p)"><span class="icon">lock</span>{{ ocupado() ? 'Procesando…' : 'Pagar 30 días · tarjeta o Yape' }}</button>
+                  <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="abrirSuscripcion()" title="Se cobra cada mes con tu tarjeta hasta que canceles la renovación"><span class="icon">autorenew</span>Suscribirme · S/ {{ p.monthlyPrice.toFixed(2) }} al mes</button>
+                  <button type="button" class="btn btn-ghost" [disabled]="ocupado()" (click)="pagar(p)" title="Pago único por 30 días con tarjeta o Yape; no se renueva solo"><span class="icon">lock</span>{{ ocupado() ? 'Procesando…' : 'Pagar 30 días · tarjeta o Yape' }}</button>
                 } @else {
-                  <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="suscribirse(p.plan)">Activar {{ nombre(p.plan) }}</button>
+                  <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="suscribirse(p.plan)" title="Activa este plan en tu cuenta">Activar {{ nombre(p.plan) }}</button>
                 }
               }
             </div>
@@ -134,6 +141,10 @@ export class Premium implements OnInit {
     this.api.planes().subscribe({ next: (p) => this.planes.set(p), error: (e: unknown) => this.avisos.error(mensajeDeError(e)) });
     this.api.configPagos().subscribe({ next: (c) => this.pagos.set(c), error: () => this.pagos.set(null) });
     this.cargar();
+  }
+
+  protected ayuda(plan: PlanId): string {
+    return AYUDA_PLANES[plan];
   }
 
   protected nombre(plan: PlanId): string {
