@@ -60,7 +60,18 @@ export function puntajesCima(estado: string): [number | null, number | null] {
   return [leer(uno), leer(dos)];
 }
 
+function saltosCima(juego: JuegoApi, yo: number, otro: string): string {
+  const [uno, dos] = puntajesCima(juego.state);
+  const mio = juego.playerOneId === yo ? uno : dos;
+  const suyo = juego.playerOneId === yo ? dos : uno;
+  if (juego.status !== 'ACTIVE' && mio !== null && suyo !== null) return `${otro} te hizo saltar ${suyo} veces; tú, ${mio}`;
+  if (suyo !== null) return `${otro} te hizo saltar ${suyo} veces`;
+  if (mio !== null) return `Hiciste saltar a ${otro} ${mio} veces`;
+  return juego.turnPlayerId === yo ? 'Te toca saltar' : `Esperando a ${otro}`;
+}
+
 export function textoEstado(juego: JuegoApi, yo: number, otro: string): string {
+  if (juego.type === 'SUMMIT_JUMP') return saltosCima(juego, yo, otro);
   if (juego.status === 'DRAW') return 'Empate';
   if (juego.status === 'FINISHED') return juego.winnerId === yo ? '¡Ganaste!' : `Ganó ${otro}`;
   return juego.turnPlayerId === yo ? 'Te toca' : `Esperando a ${otro}`;
@@ -72,7 +83,7 @@ export function textoCima(juego: JuegoApi, yo: number, otro: string): string {
   const suyo = juego.playerOneId === yo ? dos : uno;
   if (suyo !== null && juego.status === 'ACTIVE') return `${otro} te hizo llegar hasta la cima con ${suyo} puntos. ¿Lo superas?`;
   if (mio !== null && juego.status === 'ACTIVE') return `Llegaste a ${mio} puntos. Esperando a ${otro}.`;
-  if (mio !== null && suyo !== null) return `Tú ${mio} puntos, ${otro} ${suyo} puntos.`;
+  if (mio !== null && suyo !== null) return `${otro} te hizo llegar hasta la cima con ${suyo} puntos y tú a ${otro} con ${mio}.`;
   return 'Nadie ha subido todavía.';
 }
 
@@ -97,6 +108,7 @@ export function pendientesDeMi(lista: JuegoApi[], yo: number): number {
 
 export function avisoDeJuego(juego: JuegoApi, yo: number, otro: string): string {
   const nombre = NOMBRES_JUEGO[juego.type];
+  if (juego.type === 'SUMMIT_JUMP') return `${nombre}: ${saltosCima(juego, yo, otro)}`;
   if (juego.status === 'DRAW') return `${nombre}: empate`;
   if (juego.status === 'FINISHED') return juego.winnerId === yo ? `${nombre}: ¡ganaste!` : `${nombre}: ganó ${otro}`;
   return juego.turnPlayerId === yo ? `${nombre}: te toca` : `${nombre}: esperando a ${otro}`;
