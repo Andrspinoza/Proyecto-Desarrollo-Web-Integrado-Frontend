@@ -11,13 +11,14 @@ import { CodigoVerificacion } from '../../ui/codigo-verificacion';
 import { SelectorUniversidad } from '../../ui/selector-universidad';
 import { Logo } from '../../ui/logo';
 import { TemaToggle } from '../../ui/tema-toggle';
+import { Pie } from '../../ui/pie';
 
 type Modo = 'login' | 'registro';
 
 @Component({
   selector: 'app-acceso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SelectorUniversidad, CodigoVerificacion, Logo, TemaToggle],
+  imports: [RouterLink, SelectorUniversidad, CodigoVerificacion, Logo, TemaToggle, Pie],
   template: `
     <app-tema-toggle class="fixed top-4 right-4 z-20" />
     <div class="min-h-dvh grid lg:grid-cols-2">
@@ -88,6 +89,15 @@ type Modo = 'login' | 'registro';
                 </div>
 
                 @if (modo() === 'registro') {
+                  <div class="rounded-xl bg-subtle p-3 text-sm">
+                    <p class="font-bold m-0 mb-1.5">Antes de crear tu cuenta</p>
+                    <ul class="m-0 pl-5 space-y-1 text-muted">
+                      <li>Solo para estudiantes universitarios con correo institucional.</li>
+                      <li>Desde los 16 años. Si tienes 16 o 17, solo te conectas con otros menores de edad y sin preferencia romántica.</li>
+                      <li>Guardamos tu cuenta, tu perfil y lo que haces en la app; puedes eliminar tu cuenta cuando quieras.</li>
+                      <li>Si lo aceptas, medimos el uso de la app con PostHog, sin tu nombre ni tu correo.</li>
+                    </ul>
+                  </div>
                   <label class="flex items-start gap-2.5 text-sm cursor-pointer">
                     <input type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand)]" [checked]="aceptaTerminos()" (change)="aceptaTerminos.set($any($event.target).checked)" />
                     <span>Acepto los <a routerLink="/terminos" target="_blank" class="font-bold text-brand">términos y condiciones</a> y la <a routerLink="/privacidad" target="_blank" class="font-bold text-brand">política de privacidad</a>.</span>
@@ -109,6 +119,7 @@ type Modo = 'login' | 'registro';
             </div>
           }
         </div>
+        <app-pie />
       </main>
     </div>
   `,
