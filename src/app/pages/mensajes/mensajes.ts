@@ -72,13 +72,13 @@ import { Funciones } from '../../core/funciones.service';
             @for (item of linea(); track item.clave) {
               @if (item.mensaje; as m) {
                 <div class="flex" [class.justify-end]="m.senderId === auth.yo()?.id">
-                  <div class="max-w-[82%]">
-                    <div class="px-3.5 py-2 rounded-2xl text-[15px] leading-snug break-words" [class.bg-brand]="m.senderId === auth.yo()?.id" [class.text-white]="m.senderId === auth.yo()?.id" [class.rounded-br-md]="m.senderId === auth.yo()?.id" [class.bg-surface]="m.senderId !== auth.yo()?.id" [class.border]="m.senderId !== auth.yo()?.id" [class.border-line]="m.senderId !== auth.yo()?.id" [class.rounded-bl-md]="m.senderId !== auth.yo()?.id">
+                  <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-[15px] leading-snug break-words" [class.bg-brand]="m.senderId === auth.yo()?.id" [class.text-white]="m.senderId === auth.yo()?.id" [class.rounded-br-md]="m.senderId === auth.yo()?.id" [class.bg-surface]="m.senderId !== auth.yo()?.id" [class.border]="m.senderId !== auth.yo()?.id" [class.border-line]="m.senderId !== auth.yo()?.id" [class.rounded-bl-md]="m.senderId !== auth.yo()?.id">
                       {{ m.content }}<span class="block text-[10px] mt-0.5 opacity-70 text-right">{{ m.sentAt | date: 'h:mm a' }}</span>
                     </div>
-                    @if (funciones.activa('chat-extras')) { <app-reacciones objetivo="MESSAGE" [idObjetivo]="m.id" [lista]="reaccionesDe('MESSAGE', m.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" /> }
-                  </div>
                 </div>
+                @if (funciones.activa('chat-extras')) {
+                  <div class="flex -mt-1" [class.justify-end]="m.senderId === auth.yo()?.id"><app-reacciones objetivo="MESSAGE" [idObjetivo]="m.id" [lista]="reaccionesDe('MESSAGE', m.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" /></div>
+                }
               } @else if (item.medio; as x) {
                 <app-chat-medio [medio]="x" [reacciones]="reaccionesDe('MEDIA', x.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" (actualizado)="medioActualizado($event)" />
               }
