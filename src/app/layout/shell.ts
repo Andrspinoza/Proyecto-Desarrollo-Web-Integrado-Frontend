@@ -34,7 +34,7 @@ interface Enlace {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo, RecientesBusqueda, Pie, Tour],
   template: `
     <header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-md border-b border-line">
-      <div class="h-14 lg:h-16 max-w-[1200px] mx-auto px-3 lg:px-6 flex items-center gap-2 lg:gap-6">
+      <div class="h-14 lg:h-16 max-w-[1200px] 2xl:max-w-[1560px] mx-auto px-3 lg:px-6 flex items-center gap-2 lg:gap-6 2xl:gap-4">
         <button type="button" class="lg:hidden btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Abrir menú" title="Abrir menú" [attr.aria-expanded]="menuAbierto()" (click)="menuAbierto.set(true)">
           <span class="icon">menu</span>
         </button>
@@ -43,7 +43,7 @@ interface Enlace {
           <span>¿Qué sale?</span>
         </a>
 
-        <form class="hidden md:flex flex-1 min-w-[240px] max-w-md relative" role="search" (submit)="buscar($event)">
+        <form class="hidden md:flex flex-1 min-w-[240px] max-w-md 2xl:min-w-[200px] 2xl:max-w-xs relative" role="search" (submit)="buscar($event)">
           <span class="icon absolute left-3 top-1/2 -translate-y-1/2 text-muted !text-[20px]">search</span>
           <input name="q" type="search" class="field !min-h-10 !pl-10 !rounded-full !bg-subtle !border-transparent" placeholder="Buscar estudiantes" [value]="texto()" (input)="alEscribir($any($event.target).value)" (focus)="recientes.cargar(); sugerenciasAbiertas.set(true)" (blur)="cerrarSugerencias()" autocomplete="off" aria-label="Buscar estudiantes" />
           @if (sugerenciasAbiertas() && sugerencias().length > 0) {
@@ -65,9 +65,9 @@ interface Enlace {
           }
         </form>
 
-        <nav class="hidden lg:flex items-center gap-0.5 ml-auto" aria-label="Principal">
+        <nav class="hidden lg:flex items-center gap-0.5 ml-auto shrink-0" aria-label="Principal">
           @for (e of enlacesVisibles(); track e.ruta) {
-            <a [routerLink]="e.ruta" routerLinkActive="!text-brand !bg-brand-soft" [attr.aria-label]="e.texto" [title]="e.texto" class="relative flex flex-col items-center justify-center min-w-11 h-10 2xl:h-14 2xl:min-w-[68px] px-1 rounded-full 2xl:rounded-xl text-muted no-underline hover:bg-subtle">
+            <a [routerLink]="e.ruta" routerLinkActive="!text-brand !bg-brand-soft" [attr.aria-label]="e.texto" [title]="e.texto" class="relative flex flex-col items-center justify-center min-w-11 h-10 2xl:h-14 2xl:min-w-16 px-1.5 rounded-full 2xl:rounded-xl text-muted no-underline hover:bg-subtle">
               <span class="icon !text-[22px]">{{ e.icono }}</span>
               <span class="hidden 2xl:block text-[11px] font-bold leading-tight mt-0.5">{{ e.texto }}</span>
               @if (e.ruta === '/conexiones' && pendientes() > 0) { <span class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-brand text-white text-[11px] flex items-center justify-center">{{ pendientes() }}</span> }
