@@ -234,6 +234,14 @@ export interface VisitantesApi {
   total: number;
   locked: boolean;
   visitors: VisitanteApi[];
+  hints?: PistaVisitaApi[];
+}
+
+export interface PistaVisitaApi {
+  initial: string;
+  gender: 'MALE' | 'FEMALE' | 'OTHER' | 'UNDISCLOSED' | null;
+  sameUniversity: boolean;
+  lastViewedAt: string;
 }
 
 export interface SuscripcionApi {

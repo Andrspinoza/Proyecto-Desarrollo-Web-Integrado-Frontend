@@ -1,10 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { VisitantesApi } from '../core/api.models';
+import { PistaVisitaApi, VisitantesApi } from '../core/api.models';
 import { Api } from '../core/api.service';
 import { PersonasService } from '../core/personas.service';
 import { Avatar } from './avatar';
+
+export function textoPista(p: PistaVisitaApi): string {
+  const quien = p.gender === 'FEMALE' ? 'Una chica' : p.gender === 'MALE' ? 'Un chico' : 'Alguien';
+  const donde = p.sameUniversity ? 'de tu universidad' : 'de otra universidad';
+  return `${quien} ${donde}, ${p.initial}…`;
+}
 
 export function titularVisitas(personas: number, total: number): string {
   if (personas === 0) return 'Todavía nadie vio tu perfil';
@@ -22,9 +28,27 @@ export function titularVisitas(personas: number, total: number): string {
       @if (datos(); as d) {
         <p class="text-muted mt-2 mb-0">{{ titular(d) }}</p>
         @if (d.locked && d.people > 0) {
+          @if (d.hints?.length) {
+            <ul class="list-none p-0 m-0 mt-4 divide-y divide-line">
+              @for (p of d.hints; track $index) {
+                <li>
+                  <a routerLink="/premium" class="flex items-center gap-3 py-2.5 no-underline text-ink" title="Con Campus ves quién fue">
+                    <span class="relative h-10 w-10 shrink-0 rounded-full overflow-hidden grid place-items-center" [class]="fondoPista(p)">
+                      <span class="icon text-white !text-[26px] blur-[2px]">person</span>
+                    </span>
+                    <span class="flex-1 min-w-0">
+                      <span class="block font-bold truncate">{{ pista(p) }}</span>
+                      <span class="block text-xs text-muted">Vio tu perfil el {{ p.lastViewedAt | date: 'd MMM, h:mm a' }}</span>
+                    </span>
+                    <span class="icon text-brand">lock</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
           <div class="mt-4 p-4 rounded-xl bg-subtle text-center">
-            <p class="m-0 mb-3 text-sm">Con Campus ves quiénes son y cuántas veces entraron.</p>
-            <a routerLink="/premium" class="btn btn-primary">Ver Campus</a>
+            <p class="m-0 mb-3 text-sm">¿Quieres saber quién es? Con Campus ves su nombre, su foto y cuántas veces entró.</p>
+            <a routerLink="/premium" class="btn btn-primary">Descubrir quién es</a>
           </div>
         } @else if (d.visitors.length > 0) {
           <ul class="list-none p-0 m-0 mt-4 divide-y divide-line">
@@ -61,6 +85,14 @@ export class Visitantes implements OnInit {
       },
       error: () => this.datos.set({ people: 0, total: 0, locked: true, visitors: [] }),
     });
+  }
+
+  protected pista(p: PistaVisitaApi): string {
+    return textoPista(p);
+  }
+
+  protected fondoPista(p: PistaVisitaApi): string {
+    return p.gender === 'FEMALE' ? 'bg-[linear-gradient(135deg,#f9a8d4,#be185d)]' : p.gender === 'MALE' ? 'bg-[linear-gradient(135deg,#93c5fd,#1d4ed8)]' : 'bg-[linear-gradient(135deg,#f5894d,#b84100)]';
   }
 
   protected titular(d: VisitantesApi): string {
