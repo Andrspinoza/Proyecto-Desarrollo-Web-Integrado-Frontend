@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import type { PostHog } from 'posthog-js';
+import { Consentimiento } from './consentimiento';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 
@@ -81,10 +82,23 @@ export class AnaliticaService {
   private readonly auth = inject(AuthService);
   private readonly cliente = signal<PostHog | null>(null);
   private readonly flags = signal<Record<string, string | boolean>>({});
+  private readonly consentimiento = inject(Consentimiento);
   private identificado: string | null = null;
+  private iniciado = false;
 
   constructor() {
-    if (environment.posthogKey && typeof window !== 'undefined') this.iniciar();
+    effect(() => {
+      const eleccion = this.consentimiento.eleccion();
+      if (!environment.posthogKey || typeof window === 'undefined') return;
+      if (eleccion === 'si' && !this.iniciado) {
+        this.iniciado = true;
+        void this.iniciar();
+      } else if (eleccion === 'si') {
+        this.cliente()?.opt_in_capturing();
+      } else if (eleccion === 'no') {
+        this.cliente()?.opt_out_capturing();
+      }
+    });
     effect(() => {
       const posthog = this.cliente();
       const yo = this.auth.yo();
@@ -130,6 +144,7 @@ export class AnaliticaService {
         return evento;
       },
     });
+    if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
     posthog.onFeatureFlags((_lista, variantes) => this.flags.set({ ...variantes }));
     this.cliente.set(posthog);
   }
