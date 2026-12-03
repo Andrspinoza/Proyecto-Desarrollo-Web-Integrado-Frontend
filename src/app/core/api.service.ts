@@ -22,7 +22,9 @@ import {
   ItemCatalogo,
   MaterialApi,
   MotivoAcademico,
+  OrdenRanking,
   ProfesorDetalleApi,
+  ProfesorRankingApi,
   TipoMaterial,
   MedioChatApi,
   ObjetivoReaccion,
@@ -354,6 +356,10 @@ export class Api {
 
   agregarProfesor(name: string): Observable<ItemAcademicoApi> {
     return this.http.post<ItemAcademicoApi>(`${this.base}/academics/professors`, { name });
+  }
+
+  rankingProfesores(orden: OrdenRanking): Observable<ProfesorRankingApi[]> {
+    return this.http.get<ProfesorRankingApi[]>(`${this.base}/academics/professors/ranking`, { params: new HttpParams().set('order', orden) });
   }
 
   profesor(id: number): Observable<ProfesorDetalleApi> {

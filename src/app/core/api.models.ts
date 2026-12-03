@@ -402,6 +402,17 @@ export interface ResenaApi {
   createdAt: string;
 }
 
+export type OrdenRanking = 'BEST' | 'EASIEST';
+
+export interface ProfesorRankingApi {
+  id: number;
+  name: string;
+  averageRating: number;
+  averageDifficulty: number;
+  reviewCount: number;
+  recommended: boolean;
+}
+
 export interface ProfesorDetalleApi {
   id: number;
   name: string;

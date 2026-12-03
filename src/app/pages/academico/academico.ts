@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { ItemAcademicoApi, MaterialApi, MotivoAcademico, ProfesorDetalleApi, TipoMaterial } from '../../core/api.models';
+import { ItemAcademicoApi, MaterialApi, MotivoAcademico, OrdenRanking, ProfesorDetalleApi, ProfesorRankingApi, TipoMaterial } from '../../core/api.models';
 import { Api } from '../../core/api.service';
 import { MOTIVOS_ACADEMICOS, TIPOS_MATERIAL, archivoValido, estrellas, extensionDe, textoTipoMaterial } from '../../core/academico';
 import { Avisos } from '../../core/avisos.service';
@@ -57,6 +57,37 @@ type Pestana = 'material' | 'profesores';
           <input class="field flex-1" type="search" placeholder="Buscar profesor por nombre" aria-label="Buscar profesor" [value]="textoProfesor()" (input)="textoProfesor.set($any($event.target).value)" />
           <button type="submit" class="btn btn-ghost"><span class="icon">search</span></button>
         </form>
+        @if (textoProfesor().trim() === '') {
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="font-display text-xl font-bold m-0">Muro de profesores</h2>
+            <div class="flex gap-2">
+              <button type="button" class="chip cursor-pointer" [class.chip-on]="orden() === 'BEST'" title="Más estrellas; con pocas reseñas cuenta menos" (click)="cambiarOrden('BEST')"><span class="icon !text-[18px]">star</span> Mejor valorados</button>
+              <button type="button" class="chip cursor-pointer" [class.chip-on]="orden() === 'EASIEST'" title="Menor dificultad según las reseñas" (click)="cambiarOrden('EASIEST')"><span class="icon !text-[18px]">sentiment_satisfied</span> Más llevaderos</button>
+            </div>
+          </div>
+          @if (ranking().length === 0) {
+            <div class="card p-6 text-center text-muted mb-4">Aún no hay reseñas. Busca a tu profesor y cuéntanos cómo enseña.</div>
+          } @else {
+            <ol class="list-none p-0 m-0 flex flex-col gap-2 mb-6">
+              @for (r of ranking(); track r.id; let i = $index) {
+                <li>
+                  <button type="button" class="card w-full text-left p-4 cursor-pointer border-0 flex items-center gap-3" (click)="abrirProfesor(r.id)">
+                    <span class="h-9 w-9 shrink-0 rounded-full grid place-items-center font-extrabold" [class.bg-brand]="i < 3" [class.text-white]="i < 3" [class.bg-subtle]="i >= 3">{{ i + 1 }}</span>
+                    <span class="flex-1 min-w-0">
+                      <span class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold truncate">{{ r.name }}</span>
+                        @if (r.recommended) { <span class="chip chip-on !min-h-6 !text-xs" title="Al menos 2 reseñas y 4 estrellas o más"><span class="icon !text-[14px]">thumb_up</span> Recomendado</span> }
+                      </span>
+                      <span class="block text-sm mt-0.5"><span class="text-[#f5a524]" [attr.aria-label]="r.averageRating + ' de 5 estrellas'">{{ estrellas(r.averageRating) }}</span> <span class="font-bold">{{ r.averageRating }}</span> <span class="text-muted">· dificultad {{ r.averageDifficulty }}/5 · {{ r.reviewCount }} {{ r.reviewCount === 1 ? 'reseña' : 'reseñas' }}</span></span>
+                    </span>
+                    <span class="icon text-muted">chevron_right</span>
+                  </button>
+                </li>
+              }
+            </ol>
+          }
+          <h3 class="font-display text-base font-bold m-0 mb-2">Todos los profesores</h3>
+        }
         <ul class="list-none p-0 m-0 flex flex-col gap-2">
           @for (p of profesores(); track p.id) {
             <li><button type="button" class="card w-full text-left p-4 cursor-pointer border-0 font-bold" (click)="abrirProfesor(p.id)">{{ p.name }}</button></li>
@@ -138,6 +169,8 @@ export class Academico implements OnInit {
   protected readonly materiales = signal<MaterialApi[]>([]);
   protected readonly profesores = signal<ItemAcademicoApi[]>([]);
   protected readonly textoProfesor = signal('');
+  protected readonly ranking = signal<ProfesorRankingApi[]>([]);
+  protected readonly orden = signal<OrdenRanking>('BEST');
   protected readonly profesor = signal<ProfesorDetalleApi | null>(null);
   protected readonly compartiendo = signal(false);
   protected readonly cursoNuevo = signal<number | null>(null);
@@ -235,7 +268,17 @@ export class Academico implements OnInit {
     });
   }
 
+  protected cambiarOrden(orden: OrdenRanking): void {
+    this.orden.set(orden);
+    this.cargarRanking();
+  }
+
+  private cargarRanking(): void {
+    this.api.rankingProfesores(this.orden()).subscribe({ next: (l) => this.ranking.set(l), error: () => this.ranking.set([]) });
+  }
+
   protected buscarProfesores(): void {
+    if (this.textoProfesor().trim() === '') this.cargarRanking();
     this.api.profesores(this.textoProfesor().trim()).subscribe({ next: (l) => this.profesores.set(l), error: () => this.profesores.set([]) });
   }
 
