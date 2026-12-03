@@ -39,7 +39,7 @@ import { Modal } from './modal';
           @if (m.photoUrl && m.text) { <p class="m-0 break-words">{{ m.text }}</p> }
           <p class="m-0 text-xs text-muted">{{ m.createdAt | date: 'd MMM, h:mm a' }} · se va en {{ horas(m) }} h</p>
           <div class="flex items-center justify-between gap-2">
-            <button type="button" class="btn btn-ghost !min-h-10" [disabled]="indice() === 0" (click)="mover(-1)" aria-label="Anterior"><span class="icon">chevron_left</span></button>
+            <button type="button" class="btn btn-ghost !min-h-10" [disabled]="indice() === 0" (click)="mover(-1)" aria-label="Anterior" title="Anterior"><span class="icon">chevron_left</span></button>
             <span class="text-sm text-muted">{{ indice() + 1 }} de {{ propios().length }}</span>
             <button type="button" class="btn btn-ghost !min-h-10" [disabled]="indice() >= propios().length - 1" (click)="mover(1)" aria-label="Siguiente"><span class="icon">chevron_right</span></button>
           </div>

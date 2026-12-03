@@ -52,7 +52,7 @@ import { Funciones } from '../../core/funciones.service';
       <section class="flex flex-col min-h-0" [class.hidden]="seleccionado() === null" [class.md:flex]="true">
         @if (seleccionado(); as id) {
           <header class="flex items-center gap-3 p-3 border-b border-line">
-            <button type="button" class="md:hidden btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Volver a la lista" (click)="volver()"><span class="icon">arrow_back</span></button>
+            <button type="button" class="md:hidden btn btn-ghost !min-h-10 !w-10 !px-0" aria-label="Volver a la lista" title="Volver a la lista" (click)="volver()"><span class="icon">arrow_back</span></button>
             <app-avatar [foto]="personas.de(id)?.photoUrl ?? null" [genero]="personas.de(id)?.profile?.gender ?? null" [nombre]="personas.nombre(id)" [tam]="40" />
             <a [routerLink]="['/personas', id]" class="font-bold text-ink no-underline flex-1 truncate">{{ personas.nombre(id) }}</a>
             @if (funciones.activa('games')) { <app-juegos #panelJuegos [otroId]="id" [nombre]="personas.de(id)?.firstName ?? 'tu conexión'" [foto]="personas.de(id)?.photoUrl ?? null" (cambio)="juegos.set($event)" /> }
@@ -102,7 +102,7 @@ import { Funciones } from '../../core/funciones.service';
           @if (funciones.activa('chat-extras')) { <app-chat-extras-barra [otroId]="id" (enviado)="medioNuevo($event)" /> }
           <form class="flex gap-2 p-3 border-t border-line bg-surface" (submit)="enviar($event)">
             <input class="field flex-1" name="mensaje" maxlength="1000" autocomplete="off" placeholder="Escribe un mensaje…" aria-label="Mensaje" [value]="texto()" (input)="texto.set($any($event.target).value)" />
-            <button type="submit" class="btn btn-primary !min-w-12 !px-3" [disabled]="enviando() || !texto().trim()" aria-label="Enviar"><span class="icon icon-fill">send</span></button>
+            <button type="submit" class="btn btn-primary !min-w-12 !px-3" [disabled]="enviando() || !texto().trim()" aria-label="Enviar" title="Enviar"><span class="icon icon-fill">send</span></button>
           </form>
         } @else {
           <div class="hidden md:grid place-items-center h-full text-center text-muted p-6">

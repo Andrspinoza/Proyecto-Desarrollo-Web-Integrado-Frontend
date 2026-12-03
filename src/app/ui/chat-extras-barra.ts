@@ -15,11 +15,11 @@ import { Modal } from './modal';
   imports: [Modal],
   template: `
     <div class="flex items-center gap-1 px-3 pt-2 bg-surface">
-      <button type="button" class="btn btn-ghost !min-h-9 !px-2" aria-label="Enviar un sticker" (click)="stickers.set(true)"><span class="icon">sentiment_satisfied</span></button>
+      <button type="button" class="btn btn-ghost !min-h-9 !px-2" aria-label="Enviar un sticker" title="Enviar un sticker" (click)="stickers.set(true)"><span class="icon">sentiment_satisfied</span></button>
       @if (grabando()) {
-        <button type="button" class="btn btn-primary !min-h-9" aria-label="Detener y enviar la nota de voz" (click)="detener()"><span class="icon">stop</span> {{ segundos() }} s</button>
+        <button type="button" class="btn btn-primary !min-h-9" aria-label="Detener y enviar la nota de voz" title="Detener y enviar la nota de voz" (click)="detener()"><span class="icon">stop</span> {{ segundos() }} s</button>
       } @else {
-        <button type="button" class="btn btn-ghost !min-h-9 !px-2" aria-label="Grabar una nota de voz" [disabled]="ocupado()" (click)="grabar()"><span class="icon">mic</span></button>
+        <button type="button" class="btn btn-ghost !min-h-9 !px-2" aria-label="Grabar una nota de voz" title="Grabar una nota de voz" [disabled]="ocupado()" (click)="grabar()"><span class="icon">mic</span></button>
       }
       <label class="btn btn-ghost !min-h-9 !px-2 cursor-pointer" aria-label="Enviar una foto de una sola vista">
         <span class="icon">photo_camera</span>

@@ -52,7 +52,7 @@ type Pestana = 'recibidas' | 'enviadas' | 'conectados';
               <div class="flex gap-2 shrink-0">
                 @switch (pestana()) {
                   @case ('recibidas') {
-                    <button type="button" class="btn btn-ghost !min-h-10 !px-3" [disabled]="ocupado()" aria-label="Rechazar" (click)="rechazar(c)"><span class="icon">close</span></button>
+                    <button type="button" class="btn btn-ghost !min-h-10 !px-3" [disabled]="ocupado()" aria-label="Rechazar" title="Rechazar" (click)="rechazar(c)"><span class="icon">close</span></button>
                     <button type="button" class="btn btn-primary !min-h-10 !px-4" [disabled]="ocupado()" (click)="aceptar(c)"><span class="icon icon-fill">favorite</span><span class="hidden sm:inline">Aceptar</span></button>
                   }
                   @case ('enviadas') { <button type="button" class="btn btn-ghost !min-h-10" [disabled]="ocupado()" (click)="cancelar(c)">Cancelar</button> }

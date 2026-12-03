@@ -114,7 +114,7 @@ export function agregarMensaje(lista: MensajeComunidadApi[], nuevo: MensajeComun
                 </div>
                 <form class="flex gap-2 p-3 border-t border-line" (submit)="enviar($event, c)">
                   <input class="field flex-1" maxlength="500" placeholder="Escribe a toda la comunidad…" aria-label="Mensaje para la comunidad" autocomplete="off" [value]="mensaje()" (input)="mensaje.set($any($event.target).value)" />
-                  <button type="submit" class="btn btn-primary !px-4" aria-label="Enviar" [disabled]="enviando() || !mensaje().trim()"><span class="icon">send</span></button>
+                  <button type="submit" class="btn btn-primary !px-4" aria-label="Enviar" title="Enviar" [disabled]="enviando() || !mensaje().trim()"><span class="icon">send</span></button>
                 </form>
               </section>
             }
