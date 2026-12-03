@@ -10,6 +10,7 @@ const REGLAS: Regla[] = [
   ['POST', /^\/auth\/register$/, 'registro'],
   ['POST', /^\/auth\/login$/, 'inicio_sesion'],
   ['DELETE', /^\/messages\/\d+$/, 'mensaje_borrado'],
+  ['POST', /^\/suggestions$/, 'sugerencia_enviada'],
   ['POST', /^\/email-verifications\/confirm$/, 'correo_verificado'],
   ['PUT', /^\/students\/me\/profile$/, 'perfil_guardado'],
   ['PUT', /^\/students\/me\/photo$/, 'foto_subida'],
