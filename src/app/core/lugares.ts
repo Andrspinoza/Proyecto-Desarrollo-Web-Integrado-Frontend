@@ -30,6 +30,83 @@ const CAMPUS: Record<string, Campus> = {
       { nombre: 'Trujillo', distrito: 'Trujillo', direccion: 'Av. Nicolás de Piérola 1221', espacios: [] },
     ],
   },
+  'upc.edu.pe': {
+    sigla: 'UPC',
+    sedes: [
+      { nombre: 'Monterrico', distrito: 'Santiago de Surco', direccion: 'Prolongación Primavera 2390', espacios: [] },
+      { nombre: 'San Isidro', distrito: 'San Isidro', direccion: 'Av. Salaverry 2255', espacios: [] },
+      { nombre: 'San Miguel', distrito: 'San Miguel', direccion: 'Av. La Marina 2810', espacios: [] },
+      { nombre: 'Villa', distrito: 'Chorrillos', direccion: 'Av. Alameda San Marcos 11', espacios: [] },
+    ],
+  },
+  'utec.edu.pe': {
+    sigla: 'UTEC',
+    sedes: [
+      { nombre: 'Barranco', distrito: 'Barranco', direccion: '', espacios: [] },
+    ],
+  },
+  'aloe.ulima.edu.pe': {
+    sigla: 'Ulima',
+    sedes: [
+      { nombre: 'Campus Monterrico', distrito: 'Santiago de Surco', direccion: '', espacios: [] },
+    ],
+  },
+  'usil.pe': {
+    sigla: 'USIL',
+    sedes: [
+      { nombre: 'La Molina', distrito: 'La Molina', direccion: 'Av. La Fontana 550', espacios: [] },
+      { nombre: 'Pachacámac', distrito: 'Pachacámac', direccion: '', espacios: [] },
+    ],
+  },
+  'upn.edu.pe': {
+    sigla: 'UPN',
+    sedes: [
+      { nombre: 'Breña', distrito: 'Breña', direccion: '', espacios: [] },
+      { nombre: 'Chorrillos', distrito: 'Chorrillos', direccion: 'Av. Guardia Peruana 890', espacios: [] },
+      { nombre: 'Comas', distrito: 'Comas', direccion: '', espacios: [] },
+      { nombre: 'Los Olivos', distrito: 'Los Olivos', direccion: 'Av. Alfredo Mendiola 6062', espacios: [] },
+      { nombre: 'San Juan de Lurigancho', distrito: 'San Juan de Lurigancho', direccion: 'Av. El Sol 461', espacios: [] },
+    ],
+  },
+  'pucp.edu.pe': {
+    sigla: 'PUCP',
+    sedes: [
+      { nombre: 'Campus San Miguel', distrito: 'San Miguel', direccion: 'Av. Universitaria 1801', espacios: [] },
+    ],
+  },
+  'ucvvirtual.edu.pe': {
+    sigla: 'UCV',
+    sedes: [
+      { nombre: 'Lima Norte', distrito: 'Los Olivos', direccion: '', espacios: [] },
+      { nombre: 'Lima Este - San Juan de Lurigancho', distrito: 'San Juan de Lurigancho', direccion: '', espacios: [] },
+      { nombre: 'Ate', distrito: 'Ate', direccion: '', espacios: [] },
+      { nombre: 'Callao', distrito: 'Callao', direccion: '', espacios: [] },
+    ],
+  },
+  'unmsm.edu.pe': {
+    sigla: 'UNMSM',
+    sedes: [
+      { nombre: 'Ciudad Universitaria', distrito: 'Cercado de Lima', direccion: '', espacios: [] },
+    ],
+  },
+  'uwiener.edu.pe': {
+    sigla: 'Wiener',
+    sedes: [
+      { nombre: 'Lima', distrito: 'Cercado de Lima', direccion: '', espacios: [] },
+    ],
+  },
+  'unitru.edu.pe': {
+    sigla: 'UNT',
+    sedes: [
+      { nombre: 'Ciudad Universitaria', distrito: 'Trujillo', direccion: '', espacios: [] },
+    ],
+  },
+  'uni.pe': {
+    sigla: 'UNI',
+    sedes: [
+      { nombre: 'Campus Rímac', distrito: 'Rímac', direccion: 'Av. Túpac Amaru 210', espacios: [] },
+    ],
+  },
 };
 
 export function campusDe(dominio: string | null | undefined): Campus | null {
