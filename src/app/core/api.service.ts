@@ -18,6 +18,7 @@ import {
   CategoriaMercado,
   EventoChatExtraApi,
   ItemAcademicoApi,
+  BandejaApi,
   ItemCatalogo,
   MaterialApi,
   MotivoAcademico,
@@ -391,6 +392,14 @@ export class Api {
 
   reportarAcademico(target: 'MATERIAL' | 'REVIEW', targetId: number, reason: MotivoAcademico): Observable<void> {
     return this.http.post<void>(`${this.base}/academics/reports`, { target, targetId, reason });
+  }
+
+  avisos(): Observable<BandejaApi> {
+    return this.http.get<BandejaApi>(`${this.base}/notifications`);
+  }
+
+  leerAvisos(): Observable<void> {
+    return this.http.post<void>(`${this.base}/notifications/read-all`, {});
   }
 
   registrarVisita(id: number): Observable<unknown> {

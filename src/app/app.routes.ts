@@ -26,6 +26,7 @@ export const routes: Routes = [
       { path: 'academico', canActivate: [funcionGuard('academics')], loadComponent: () => import('./pages/academico/academico').then((m) => m.Academico) },
       { path: 'confesiones', canActivate: [funcionGuard('confessions')], loadComponent: () => import('./pages/confesiones/confesiones').then((m) => m.Confesiones) },
       { path: 'mercado', canActivate: [funcionGuard('marketplace')], loadComponent: () => import('./pages/mercado/mercado').then((m) => m.Mercado) },
+      { path: 'notificaciones', loadComponent: () => import('./pages/notificaciones/notificaciones').then((m) => m.Notificaciones) },
       { path: 'premium', loadComponent: () => import('./pages/premium/premium').then((m) => m.Premium) },
       { path: 'perfil', loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil) },
     ],
