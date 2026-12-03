@@ -12,7 +12,7 @@ import { Reacciones } from './reacciones';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Modal, Reacciones],
   template: `
-    <div class="flex" [class.justify-end]="medio().mine">
+    <div class="flex flex-col" [class.items-end]="medio().mine" [class.items-start]="!medio().mine">
       <div class="max-w-[82%]">
         @switch (medio().kind) {
           @case ('STICKER') { <div class="text-6xl leading-none py-1" aria-label="Sticker">{{ simbolo() }}</div> }
