@@ -438,6 +438,10 @@ export class Api {
     return this.http.post<MensajeApi>(`${this.base}/messages`, { recipientId, content });
   }
 
+  borrarMensaje(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/messages/${id}`);
+  }
+
   bloqueos(): Observable<BloqueoApi[]> {
     return this.http.get<BloqueoApi[]>(`${this.base}/blocks`);
   }

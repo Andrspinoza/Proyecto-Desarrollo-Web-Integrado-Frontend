@@ -107,6 +107,14 @@ export interface MensajeApi {
   recipientId: number;
   content: string;
   sentAt: string;
+  deleted?: boolean;
+}
+
+export interface MensajeBorradoApi {
+  messageId: number;
+  senderId: number;
+  recipientId: number;
+  leavesTrace: boolean;
 }
 
 export interface AvisoMatch {
