@@ -23,11 +23,6 @@ import { Modal } from './modal';
           <span class="block rounded-full ring-[3px] ring-surface bg-surface"><app-avatar [foto]="foto()" [genero]="genero()" [nombre]="nombre()" [tam]="tam()" /></span>
         </button>
       }
-      @if (esMio()) {
-        <button type="button" class="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-brand text-white border-2 border-surface grid place-items-center cursor-pointer p-0" aria-label="Agregar un momento" (click)="componiendo.set(true)">
-          <span class="icon !text-[20px]">add</span>
-        </button>
-      }
     </span>
 
     @if (viendo(); as m) {
@@ -134,6 +129,14 @@ export class Historia {
 
   protected horas(m: MomentoApi): number {
     return horasRestantes(m.expiresAt, Date.now());
+  }
+
+  componer(): void {
+    this.componiendo.set(true);
+  }
+
+  activos(): boolean {
+    return this.esMio();
   }
 
   protected abrir(): void {
