@@ -59,6 +59,10 @@ export class Api {
   private readonly http = inject(HttpClient);
   private readonly base = environment.apiUrl;
 
+  enviarSugerencia(text: string): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${this.base}/suggestions`, { text });
+  }
+
   registrarReclamo(hoja: ReclamoApi): Observable<ReclamoRegistrado> {
     return this.http.post<ReclamoRegistrado>(`${this.base}/complaints`, hoja);
   }
