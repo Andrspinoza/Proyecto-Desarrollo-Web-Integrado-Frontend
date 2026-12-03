@@ -1,4 +1,5 @@
 import { computed, signal } from '@angular/core';
+import { carreraValida } from './carreras';
 import { EstudianteApi, Genero, PerfilDatos, Preferencia, Visibilidad } from './api.models';
 
 export const MAX_ITEMS = 15;
@@ -43,7 +44,8 @@ export class PerfilEstado {
   readonly edad = computed(() => edadDesde(this.nacimiento()));
   readonly errorNacimiento = computed(() => errorDeNacimiento(this.nacimiento()));
   readonly datosPersonalesValidos = computed(() => this.errorNacimiento() === null);
-  readonly academicoValido = computed(() => this.carrera().trim().length > 0 && this.ciclo() !== null);
+  readonly carrerasPermitidas = signal<string[]>([]);
+  readonly academicoValido = computed(() => carreraValida(this.carrera(), this.carrerasPermitidas()) && this.ciclo() !== null);
   readonly completo = computed(() => this.datosPersonalesValidos() && this.academicoValido());
 
   cargar(yo: EstudianteApi): void {

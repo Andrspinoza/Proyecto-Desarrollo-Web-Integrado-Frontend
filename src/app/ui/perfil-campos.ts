@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, i
 import { CuentaService } from '../core/cuenta.service';
 import { Genero, ItemCatalogo, Preferencia } from '../core/api.models';
 import { MAX_ITEMS, PerfilEstado, alternar } from '../core/perfil-estado';
-import { CARRERAS } from '../core/universidades';
 import { Avatar } from './avatar';
 
 @Component({
@@ -81,8 +80,12 @@ export class CamposPersonales implements OnInit {
   template: `
     <div>
       <label class="label" for="carrera">Carrera</label>
-      <input id="carrera" class="field" list="carreras" autocomplete="off" placeholder="Ej. Ingeniería de Sistemas" [value]="estado().carrera()" (input)="estado().carrera.set($any($event.target).value)" />
-      <datalist id="carreras">@for (c of carreras; track c) { <option [value]="c"></option> }</datalist>
+      <select id="carrera" class="field" [value]="estado().carrera()" (change)="estado().carrera.set($any($event.target).value)">
+        <option value="" [selected]="!estado().carrera()">Elige tu carrera</option>
+        @if (estado().carrera() && !carreras().includes(estado().carrera())) { <option [value]="estado().carrera()" selected disabled>{{ estado().carrera() }} (no está en la lista, elige otra)</option> }
+        @for (c of carreras(); track c) { <option [value]="c" [selected]="estado().carrera() === c">{{ c }}</option> }
+      </select>
+      @if (estado().carrera() && !carreras().includes(estado().carrera())) { <p class="error-text text-xs mt-1 mb-0">Elige tu carrera de la lista de tu universidad.</p> }
     </div>
     <fieldset class="border-0 p-0 m-0 mt-4">
       <legend class="label">Ciclo</legend>
@@ -94,8 +97,15 @@ export class CamposPersonales implements OnInit {
     </fieldset>
     <div class="mt-4">
       <label class="label" for="sede">Sede</label>
-      <input id="sede" class="field" list="sedes" autocomplete="off" placeholder="Ej. Lima Centro" [value]="estado().sede()" (input)="estado().sede.set($any($event.target).value)" />
-      <datalist id="sedes">@for (s of sedes(); track s) { <option [value]="s"></option> }</datalist>
+      @if (sedes().length > 0) {
+        <select id="sede" class="field" [value]="estado().sede()" (change)="estado().sede.set($any($event.target).value)">
+          <option value="" [selected]="!estado().sede()">Elige tu sede</option>
+          @if (estado().sede() && !sedes().includes(estado().sede())) { <option [value]="estado().sede()" selected>{{ estado().sede() }}</option> }
+          @for (s of sedes(); track s) { <option [value]="s" [selected]="estado().sede() === s">{{ s }}</option> }
+        </select>
+      } @else {
+        <input id="sede" class="field" autocomplete="off" placeholder="Ej. Lima Centro" [value]="estado().sede()" (input)="estado().sede.set($any($event.target).value)" />
+      }
       <p class="text-xs text-muted mt-1 mb-0">La usamos para sugerirte gente de tu misma sede.</p>
     </div>
   `,
@@ -103,7 +113,7 @@ export class CamposPersonales implements OnInit {
 export class CamposAcademicos {
   readonly estado = input.required<PerfilEstado>();
   readonly sedes = input<string[]>([]);
-  protected readonly carreras = CARRERAS;
+  readonly carreras = input<string[]>([]);
   protected readonly ciclos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 }
 
