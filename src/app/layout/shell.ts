@@ -19,6 +19,7 @@ import { TemaToggle } from '../ui/tema-toggle';
 import { Logo } from '../ui/logo';
 import { RecientesBusqueda } from '../ui/recientes-busqueda';
 import { Pie } from '../ui/pie';
+import { PedirTour, Tour } from '../ui/tour';
 import { BusquedasRecientes } from '../core/busquedas-recientes';
 
 interface Enlace {
@@ -30,7 +31,7 @@ interface Enlace {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo, RecientesBusqueda, Pie],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, UniBadge, TemaToggle, Logo, RecientesBusqueda, Pie, Tour],
   template: `
     <header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-md border-b border-line">
       <div class="h-14 lg:h-16 max-w-[1200px] mx-auto px-3 lg:px-6 flex items-center gap-2 lg:gap-6">
@@ -141,6 +142,8 @@ interface Enlace {
             }
           </nav>
           <div class="p-3 border-t border-line">
+            <a routerLink="/sugerencias" class="flex items-center gap-3 px-4 h-11 rounded-xl text-[15px] font-bold text-ink no-underline hover:bg-subtle" (click)="menuAbierto.set(false)"><span class="icon">lightbulb</span>Sugerencias</a>
+            <button type="button" class="flex items-center gap-3 px-4 h-11 w-full rounded-xl text-[15px] font-bold text-ink bg-transparent border-0 cursor-pointer hover:bg-subtle mb-2" (click)="menuAbierto.set(false); pedirTour.pedir()"><span class="icon">tour</span>Ver el tour</button>
             <button type="button" class="btn btn-ghost w-full" (click)="salir()"><span class="icon">logout</span> Cerrar sesión</button>
           </div>
         </aside>
@@ -186,12 +189,14 @@ interface Enlace {
       </div>
     }
 
+    @if (!cuenta.terminos()?.mustAccept && !cuenta.edad()?.missing) { <app-tour /> }
+
     @if (cuenta.terminos()?.mustAccept) {
       <div class="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-terminos">
         <div class="card p-6 sm:p-8 max-w-md w-full pop">
           <span class="icon icon-fill text-brand !text-[40px]">gavel</span>
           <h2 id="titulo-terminos" class="font-display text-2xl font-bold mt-2 mb-2">Actualizamos nuestros términos</h2>
-          <p class="text-sm text-muted m-0 mb-4">Para seguir usando ¿Qué sale? lee y acepta los <a routerLink="/terminos" target="_blank" class="font-bold text-brand">términos y condiciones</a> y la <a routerLink="/privacidad" target="_blank" class="font-bold text-brand">política de privacidad</a>. Confirmas también que tienes 18 años o más.</p>
+          <p class="text-sm text-muted m-0 mb-4">Para seguir usando ¿Qué sale? lee y acepta los <a routerLink="/terminos" target="_blank" class="font-bold text-brand">términos y condiciones</a> y la <a routerLink="/privacidad" target="_blank" class="font-bold text-brand">política de privacidad</a>. Confirmas también que tienes 16 años o más.</p>
           <button type="button" class="btn btn-primary w-full !min-h-12" [disabled]="aceptando()" (click)="aceptarTerminos()">{{ aceptando() ? 'Un momento…' : 'Acepto' }}</button>
           <button type="button" class="btn btn-ghost w-full mt-2 border-0" (click)="salir()">Ahora no, cerrar sesión</button>
         </div>
@@ -217,6 +222,7 @@ export class Shell implements OnInit {
   protected readonly fechaEliminacion = computed(() => fechaEliminacion(this.cuenta.eliminacion()?.scheduledFor));
 
   protected readonly menuAbierto = signal(false);
+  protected readonly pedirTour = inject(PedirTour);
   protected readonly busquedaMovil = signal(false);
   protected readonly texto = signal('');
   protected readonly sugerencias = signal<ResumenEstudiante[]>([]);
