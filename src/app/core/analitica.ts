@@ -8,6 +8,7 @@ type Regla = [metodo: string, ruta: RegExp, evento: string];
 const REGLAS: Regla[] = [
   ['POST', /^\/auth\/register$/, 'registro'],
   ['POST', /^\/auth\/login$/, 'inicio_sesion'],
+  ['DELETE', /^\/messages\/\d+$/, 'mensaje_borrado'],
   ['POST', /^\/email-verifications\/confirm$/, 'correo_verificado'],
   ['PUT', /^\/students\/me\/profile$/, 'perfil_guardado'],
   ['PUT', /^\/students\/me\/photo$/, 'foto_subida'],

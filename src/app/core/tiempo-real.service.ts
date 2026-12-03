@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Client } from '@stomp/stompjs';
 import { Subject } from 'rxjs';
-import { AvisoMatch, EventoChatExtraApi, JuegoApi, MensajeApi, MensajeComunidadApi } from './api.models';
+import { AvisoMatch, EventoChatExtraApi, JuegoApi, MensajeApi, MensajeBorradoApi, MensajeComunidadApi } from './api.models';
 
 @Injectable({ providedIn: 'root' })
 export class TiempoReal {
@@ -11,6 +11,7 @@ export class TiempoReal {
   readonly mensajesComunidad = new Subject<MensajeComunidadApi>();
   readonly juegos = new Subject<JuegoApi>();
   readonly avisos = new Subject<{ kind: string; unread: number }>();
+  readonly borrados = new Subject<MensajeBorradoApi>();
   readonly chatExtras = new Subject<EventoChatExtraApi>();
   readonly conectado = signal(false);
 
@@ -29,6 +30,7 @@ export class TiempoReal {
         cliente.subscribe('/user/queue/matches', (marco) => this.matches.next(JSON.parse(marco.body) as AvisoMatch));
         cliente.subscribe('/user/queue/chat-extras', (marco) => this.chatExtras.next(JSON.parse(marco.body) as EventoChatExtraApi));
         cliente.subscribe('/user/queue/notifications', (marco) => this.avisos.next(JSON.parse(marco.body) as { kind: string; unread: number }));
+        cliente.subscribe('/user/queue/message-deletions', (marco) => this.borrados.next(JSON.parse(marco.body) as MensajeBorradoApi));
         cliente.subscribe('/user/queue/games', (marco) => this.juegos.next(JSON.parse(marco.body) as JuegoApi));
         cliente.subscribe('/user/queue/communities', (marco) => this.mensajesComunidad.next(JSON.parse(marco.body) as MensajeComunidadApi));
       },

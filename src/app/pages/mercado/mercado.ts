@@ -54,7 +54,7 @@ import { Modal } from '../../ui/modal';
               </div>
               <p class="font-extrabold text-brand text-xl mt-2 mb-0">{{ precio(p.priceCents) }}</p>
               @if (sinTags(p.description); as d) { <p class="text-sm text-muted mt-2 mb-0 leading-relaxed break-words whitespace-pre-line">{{ d }}</p> }
-              @if (p.tags?.length) {
+              @if (p.tags.length) {
                 <div class="flex flex-wrap gap-1.5 mt-2">
                   @for (t of p.tags; track t) { <button type="button" class="text-xs font-bold text-brand bg-transparent border-0 p-0 cursor-pointer hover:underline" [title]="'Ver más con #' + t" (click)="buscarTag(t)">#{{ t }}</button> }
                 </div>

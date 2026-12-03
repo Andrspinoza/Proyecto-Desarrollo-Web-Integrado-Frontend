@@ -9,6 +9,7 @@ import { ConexionApi, JuegoApi, MedioChatApi, MensajeApi, ReaccionApi } from '..
 import { avisoDeJuego } from '../../core/juegos';
 import { aplicarReaccion, claveReaccion, unirMedios } from '../../core/chat-extras';
 import { mensajeDeError } from '../../core/errores';
+import { aplicarBorrado } from '../../core/mensajes-borrados';
 import { PersonasService } from '../../core/personas.service';
 import { TiempoReal } from '../../core/tiempo-real.service';
 import { Avatar } from '../../ui/avatar';
@@ -71,12 +72,21 @@ import { Funciones } from '../../core/funciones.service';
             }
             @for (item of linea(); track item.clave) {
               @if (item.mensaje; as m) {
+                @if (m.deleted) {
                 <div class="flex" [class.justify-end]="m.senderId === auth.yo()?.id">
+                  <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-sm italic text-muted border border-dashed border-line"><span class="icon !text-[16px] align-middle">block</span> Se eliminó un mensaje</div>
+                </div>
+                } @else {
+                <div class="flex items-center gap-1 group" [class.justify-end]="m.senderId === auth.yo()?.id">
+                  @if (m.senderId === auth.yo()?.id && funciones.activa('message-deletion')) {
+                    <button type="button" class="h-8 w-8 grid place-items-center rounded-full bg-transparent border-0 text-muted cursor-pointer opacity-60 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100" title="Eliminar mensaje" aria-label="Eliminar mensaje" (click)="borrar(m)"><span class="icon !text-[18px]">delete</span></button>
+                  }
                   <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-[15px] leading-snug break-words" [class.bg-brand]="m.senderId === auth.yo()?.id" [class.text-white]="m.senderId === auth.yo()?.id" [class.rounded-br-md]="m.senderId === auth.yo()?.id" [class.bg-surface]="m.senderId !== auth.yo()?.id" [class.border]="m.senderId !== auth.yo()?.id" [class.border-line]="m.senderId !== auth.yo()?.id" [class.rounded-bl-md]="m.senderId !== auth.yo()?.id">
                       {{ m.content }}<span class="block text-[10px] mt-0.5 opacity-70 text-right">{{ m.sentAt | date: 'h:mm a' }}</span>
                     </div>
                 </div>
-                @if (funciones.activa('chat-extras')) {
+                }
+                @if (!m.deleted && funciones.activa('chat-extras')) {
                   <div class="flex -mt-1" [class.justify-end]="m.senderId === auth.yo()?.id"><app-reacciones objetivo="MESSAGE" [idObjetivo]="m.id" [lista]="reaccionesDe('MESSAGE', m.id)" [yo]="auth.yo()?.id ?? 0" (cambio)="reaccionCambiada($event)" /></div>
                 }
               } @else if (item.juego; as g) {
@@ -170,6 +180,7 @@ export class Mensajes implements OnInit {
       }
       if (evento.type === 'REACTION' && evento.reaction) this.reacciones.update((actual) => aplicarReaccion(actual, evento.reaction as ReaccionApi));
     });
+    this.tiempoReal.borrados.pipe(takeUntilDestroyed(this.destruir)).subscribe((b) => this.mensajes.update((lista) => aplicarBorrado(lista, b)));
     this.tiempoReal.mensajes.pipe(takeUntilDestroyed(this.destruir)).subscribe((m) => {
       if (m.senderId === this.seleccionado()) this.mensajes.update((lista) => (lista.some((x) => x.id === m.id) ? lista : [...lista, m]));
     });
@@ -238,6 +249,20 @@ export class Mensajes implements OnInit {
         this.cargandoConversacion.set(false);
         this.avisos.error(mensajeDeError(e));
       },
+    });
+  }
+
+  protected borrar(m: MensajeApi): void {
+    if (!confirm('¿Eliminar este mensaje? En el plan gratis quedará «Se eliminó un mensaje»; con Premium se borra sin dejar rastro.')) return;
+    const id = this.seleccionado();
+    this.api.borrarMensaje(m.id).subscribe({
+      next: () => {
+        if (id === null) return;
+        this.api.conversacion(id).subscribe({ next: (lista) => {
+            if (this.seleccionado() === id) this.mensajes.set(lista);
+          }, error: () => undefined });
+      },
+      error: (e: unknown) => this.avisos.error(mensajeDeError(e, 'No pudimos eliminar el mensaje.')),
     });
   }
 
