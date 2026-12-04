@@ -51,14 +51,10 @@ import { reducirImagen } from '../../core/momentos';
           @for (p of lista(); track p.id) {
             <li class="card p-4 flex flex-col rise">
               @if (p.photoUrls?.length) {
-                <div class="mb-3 overflow-hidden rounded-xl"><app-carrusel-fotos [fotos]="p.photoUrls ?? []" [nombre]="p.title" /></div>
-                @if (p.mine) {
-                  <div class="flex flex-wrap gap-2 mb-3">
-                    @for (foto of p.photoUrls; track foto; let i = $index) {
-                      <button type="button" class="btn btn-ghost !min-h-9" [disabled]="ocupado()" (click)="quitarFoto(p, foto)">Quitar foto {{ i + 1 }}</button>
-                    }
-                  </div>
-                }
+                <button type="button" class="relative mb-3 w-full h-32 overflow-hidden rounded-xl bg-subtle border-0 cursor-pointer" (click)="galeria.set(p)" [attr.aria-label]="'Ver fotos de ' + p.title">
+                  <img [src]="p.photoUrls?.[0]" [alt]="'Foto de ' + p.title" class="w-full h-full object-cover" loading="lazy" />
+                  <span class="absolute bottom-2 right-2 rounded-full bg-black/75 text-white px-3 py-1 text-xs font-bold">Ver fotos ({{ p.photoUrls?.length }})</span>
+                </button>
               }
               <div class="flex items-start justify-between gap-2">
                 <h2 class="font-display text-lg font-bold m-0 leading-snug break-words">{{ p.title }}</h2>
@@ -88,6 +84,21 @@ import { reducirImagen } from '../../core/momentos';
         </ul>
       }
     </div>
+
+    @if (galeria(); as p) {
+      <app-modal [titulo]="p.title" (cerrar)="galeria.set(null)">
+        <div class="overflow-hidden rounded-xl"><app-carrusel-fotos [fotos]="p.photoUrls ?? []" [nombre]="p.title" [ajustar]="true" /></div>
+        <p class="font-extrabold text-brand text-xl mt-3 mb-0">{{ precio(p.priceCents) }}</p>
+        @if (sinTags(p.description); as d) { <p class="text-sm text-muted mt-2 mb-0 leading-relaxed break-words whitespace-pre-line">{{ d }}</p> }
+        @if (p.mine) {
+          <div class="flex flex-wrap gap-2 mt-3">
+            @for (foto of p.photoUrls; track foto; let i = $index) {
+              <button type="button" class="btn btn-ghost !min-h-9" [disabled]="ocupado()" (click)="galeria.set(null); quitarFoto(p, foto)">Quitar foto {{ i + 1 }}</button>
+            }
+          </div>
+        }
+      </app-modal>
+    }
 
     @if (publicando()) {
       <app-modal titulo="Nueva publicación" (cerrar)="publicando.set(false)">
@@ -142,6 +153,7 @@ export class Mercado implements OnInit {
   protected readonly categoria = signal<CategoriaMercado | null>(null);
   protected readonly texto = signal('');
   protected readonly publicando = signal(false);
+  protected readonly galeria = signal<PublicacionMercadoApi | null>(null);
   protected readonly nuevaCategoria = signal<CategoriaMercado | null>(null);
   private tipoAMano = false;
   protected readonly titulo = signal('');

@@ -12,7 +12,7 @@ export function siguienteIndice(actual: number, total: number, paso: 1 | -1): nu
     @if (fotos().length > 0) {
       <div class="relative w-full aspect-[4/5] max-h-[70dvh] bg-black overflow-hidden select-none touch-pan-y" role="region" aria-roledescription="carrusel" [attr.aria-label]="'Fotos de ' + nombre()"
            (pointerdown)="inicio($event)" (pointerup)="fin($event)">
-        <img [src]="fotos()[indice()]" [alt]="'Foto ' + (indice() + 1) + ' de ' + nombre()" class="absolute inset-0 w-full h-full object-cover" draggable="false" />
+        <img [src]="fotos()[indice()]" [alt]="'Foto ' + (indice() + 1) + ' de ' + nombre()" class="absolute inset-0 w-full h-full" [class.object-contain]="ajustar()" [class.object-cover]="!ajustar()" draggable="false" />
         @if (fotos().length > 1) {
           <div class="absolute top-2 inset-x-2 flex gap-1" aria-hidden="true">
             @for (f of fotos(); track $index) { <span class="h-1 flex-1 rounded-full" [class.bg-white]="$index === indice()" [class.bg-white/40]="$index !== indice()"></span> }
@@ -29,6 +29,7 @@ export function siguienteIndice(actual: number, total: number, paso: 1 | -1): nu
 export class CarruselFotos {
   readonly fotos = input<string[]>([]);
   readonly nombre = input('');
+  readonly ajustar = input(false);
   protected readonly indice = signal(0);
   private x0: number | null = null;
   private deslizo = false;
